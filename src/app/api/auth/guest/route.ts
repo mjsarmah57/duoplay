@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
-import { AUTH_MODE } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { ensureUser } from "@/lib/game/service";
 import { ProfileBody } from "@/lib/game/schemas";
@@ -11,7 +10,6 @@ import { GameError } from "@/lib/game/errors";
 /** Local-mode guest sign-in. (In Supabase mode guests use anonymous auth.) */
 export async function POST(req: NextRequest) {
   try {
-    if (AUTH_MODE !== "local") throw new GameError("FORBIDDEN", "Use Supabase sign-in");
     if (!sameOrigin(req)) throw new GameError("FORBIDDEN", "Cross-origin request blocked");
     const profile = await body(req, ProfileBody);
     const existing = verifySession(req.cookies.get(LOCAL_COOKIE)?.value);

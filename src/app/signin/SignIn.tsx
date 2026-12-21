@@ -17,7 +17,8 @@ export function SignIn({ mode, hasSession, next, error }: { mode: "supabase" | "
   const [busy, setBusy] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   // Supabase: choose a method first, then a profile. Local: profile only (guest).
-  const needsMethod = mode === "supabase" && !hasSession;
+  const [guest, setGuest] = useState(false);
+  const needsMethod = mode === "supabase" && !hasSession && !guest;
 
   const supa = async () => (await import("@/lib/supabase/client")).supabaseBrowser();
   const redirectTo = () => `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -33,18 +34,12 @@ export function SignIn({ mode, hasSession, next, error }: { mode: "supabase" | "
     setBusy(null);
     if (error) toast(error.message, "error"); else setSent(true);
   };
-  const guestSupabase = async () => {
-    setBusy("guest");
-    const { error } = await (await supa()).auth.signInAnonymously();
-    setBusy(null);
-    if (error) toast(error.message.includes("disabled") ? "Guest play is switched off in Supabase (enable Anonymous sign-ins)." : error.message, "error");
-    else router.refresh();
-  };
+  const guestSupabase = () => setGuest(true);
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy("profile");
     try {
-      if (mode === "local") await apiFetch("/api/auth/guest", { body: { nickname: nickname.trim(), avatar } });
+      if (mode === "local" || guest) await apiFetch("/api/auth/guest", { body: { nickname: nickname.trim(), avatar } });
       else await apiFetch("/api/profile", { method: "PUT", body: { nickname: nickname.trim(), avatar } });
       router.replace(next); router.refresh();
     } catch (err) {
@@ -80,7 +75,7 @@ export function SignIn({ mode, hasSession, next, error }: { mode: "supabase" | "
 
   return (
     <Panel>
-      <h1 className="display-wide text-3xl font-bold">{mode === "local" ? "Jump in as a guest" : "Pick your player"}</h1>
+      <h1 className="display-wide text-3xl font-bold">{mode === "local" || guest ? "Jump in as a guest" : "Pick your player"}</h1>
       <p className="muted mt-2">This is how your opponent will see you.</p>
       <form onSubmit={saveProfile} className="mt-6 space-y-6">
         <div>
@@ -102,8 +97,9 @@ export function SignIn({ mode, hasSession, next, error }: { mode: "supabase" | "
           </div>
         </div>
         <Button type="submit" size="lg" className="w-full" loading={busy === "profile"} disabled={nickname.trim().length < 2}>
-          {mode === "local" ? "Start playing" : "Save and continue"}
+          {mode === "local" || guest ? "Start playing" : "Save and continue"}
         </Button>
+        {guest && <button type="button" onClick={() => setGuest(false)} className="focus-ring muted w-full rounded text-sm hover:text-[var(--text)]">Use Google or email instead</button>}
         {mode === "local" && (
           <p className="muted text-xs leading-relaxed">Local mode: Google and email sign-in turn on once Supabase is configured (see README).</p>
         )}

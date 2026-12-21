@@ -1,26 +1,26 @@
 import "server-only";
 import { EventEmitter } from "node:events";
-import { AUTH_MODE, SUPABASE_URL } from "@/lib/config";
+import { AUTH_MODE } from "@/lib/config";
+import { getDb } from "@/lib/db";
 
 /**
  * Realtime notifications carry NO game data — only "room changed".
  * Each client then refetches its own redacted state over an authenticated
  * request. Secrets therefore can never leak through a broadcast.
+ *
+ * Supabase mode: broadcast from inside Postgres with realtime.send(), so no
+ * service-role key is needed. Local mode: in-process emitter → SSE.
  */
 const g = globalThis as unknown as { __duoplayBus?: EventEmitter };
-export const bus = (g.__duoplayBus ??= Object.assign(new EventEmitter(), {}).setMaxListeners(1000));
+export const bus = (g.__duoplayBus ??= new EventEmitter().setMaxListeners(1000));
 
 export async function notifyRoom(roomId: string) {
   bus.emit(`room:${roomId}`, Date.now());
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (AUTH_MODE !== "supabase" || !key) return;
+  if (AUTH_MODE !== "supabase" || !process.env.DATABASE_URL) return;
   try {
-    await fetch(`${SUPABASE_URL}/realtime/v1/api/broadcast`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ messages: [{ topic: `room:${roomId}`, event: "changed", payload: { t: Date.now() } }] }),
-    });
+    const db = await getDb();
+    await db.query(`select realtime.send(jsonb_build_object('t', extract(epoch from now())), 'changed', $1, false)`, [`room:${roomId}`]);
   } catch (e) {
-    console.warn("realtime broadcast failed (clients will fall back to polling)", e);
+    console.warn(JSON.stringify({ level: "warn", msg: "realtime broadcast failed; clients fall back to polling", err: String(e) }));
   }
 }

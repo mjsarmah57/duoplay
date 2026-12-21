@@ -14,9 +14,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     const { supabaseServer } = await import("@/lib/supabase/server");
     const sb = await supabaseServer();
     const { data } = await sb.auth.getUser(); // validates the JWT with Supabase
-    if (!data.user) return null;
-    return { id: data.user.id, isGuest: !!data.user.is_anonymous, email: data.user.email ?? null };
+    if (data.user) return { id: data.user.id, isGuest: !!data.user.is_anonymous, email: data.user.email ?? null };
   }
+  // Guest players (both modes): HMAC-signed, httpOnly session cookie.
   const id = verifySession((await cookies()).get(LOCAL_COOKIE)?.value);
   return id ? { id, isGuest: true, email: null } : null;
 }
