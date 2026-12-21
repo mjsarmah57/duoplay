@@ -130,6 +130,7 @@ export function Lobby({ state, refresh }: { state: RoomState; refresh: () => Pro
 function pickSettings(cfg: RoomConfig) {
   // the server adds derived fields (threshold, hints) — send back only editable ones
   const { threshold: _t, hints: _h, ...rest } = cfg.settings as Record<string, unknown>;
-  if (cfg.gameType !== "number" && cfg.gameType !== "color" && cfg.gameType !== "word") delete rest.attempts;
+  if (!["number", "color", "word", "codebreaker"].includes(cfg.gameType)) delete rest.attempts;
+  if (cfg.gameType === "codebreaker" && rest.mode !== "colors") delete rest.colors;
   return rest;
 }

@@ -106,3 +106,42 @@ export function Memory({ state, round, refresh, names }: Props) {
     </Panel>
   );
 }
+
+/** Connect Four: drop discs; the server applies gravity and checks for four in a row. */
+export function ConnectFour({ state, round, refresh, names }: Props) {
+  const { send, busy } = useMove(round, refresh);
+  const b = round.board!;
+  const me = state.me.id;
+  const mine = round.turnUserId === me;
+  const myColor = b.red === me ? "R" : "Y";
+  const cells = b.cells as (string | null)[];
+  const [hover, setHover] = useState<number | null>(null);
+  const full = (c: number) => cells[c] !== null;
+  const disc = (v: string) => (v === "R" ? "#ef4444" : "#facc15");
+  return (
+    <Panel className="mx-auto max-w-lg">
+      <p className="flex items-center justify-center gap-2 text-center font-semibold" aria-live="polite" data-testid="turn">
+        {mine ? <>Your turn <span className="inline-block h-4 w-4 rounded-full" style={{ background: disc(myColor) }} /></> : `${names[round.turnUserId!]} is thinking…`}
+      </p>
+      <div className="mx-auto mt-5 grid max-w-[26rem] grid-cols-7 gap-1.5 rounded-2xl p-2.5 sm:gap-2" style={{ background: "#1d4ed8" }}
+        role="grid" aria-label="Connect four board" onMouseLeave={() => setHover(null)}>
+        {Array.from({ length: 7 }, (_, c) => (
+          <button key={c} type="button" role="gridcell" disabled={!mine || full(c) || busy !== null} onClick={() => send(c)}
+            onMouseEnter={() => setHover(c)} data-testid={`col-${c}`} aria-label={`Drop in column ${c + 1}${full(c) ? " (full)" : ""}`}
+            className="focus-ring col-span-1 flex flex-col gap-1.5 rounded-xl disabled:cursor-default sm:gap-2"
+            style={{ background: mine && hover === c && !full(c) ? "rgba(255,255,255,.12)" : "transparent" }}>
+            {Array.from({ length: 6 }, (_, r) => {
+              const v = cells[r * 7 + c];
+              return (
+                <span key={r} className="relative aspect-square w-full rounded-full" style={{ background: "var(--bg)" }}>
+                  {v && <motion.span initial={{ y: -(r + 1) * 46, opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                    className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle at 35% 30%, #ffffff66, ${disc(v)} 60%)` }} />}
+                </span>
+              );
+            })}
+          </button>
+        ))}
+      </div>
+    </Panel>
+  );
+}

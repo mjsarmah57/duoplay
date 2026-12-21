@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { newPlayer, createRoom, state, readyBoth } from "./helpers";
 
+// Close every browser context a test opened, so idle pollers never load later tests.
+test.afterEach(async ({ browser }) => { await Promise.all(browser.contexts().map((c) => c.close())); });
+
 test("Guess the Number: two browsers, invite link, lock, guess, verified reveal", async ({ browser }) => {
   const alice = await newPlayer(browser, "Alice");
   const code = await createRoom(alice, "Guess the Number");

@@ -39,7 +39,7 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
   const roleOf = (pid: string) => {
     if (fam === "secret") return { text: pid === round.setterId ? "Setting the secret" : "Guessing",
       active: (round.status === "setting" && pid === round.setterId) || (round.status === "guessing" && pid === round.guesserId) };
-    if (fam === "board") return { text: round.turnUserId === pid ? "Their turn" : "Waiting", active: round.turnUserId === pid };
+    if (fam === "board") return { text: round.turnUserId === pid ? (pid === state.me.id ? "Your turn" : "Their turn") : "Waiting", active: round.turnUserId === pid };
     const locked = round.locks.some((l) => l.playerId === pid);
     return { text: locked ? "Locked in" : "Thinking…", active: !locked };
   };
@@ -102,7 +102,7 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
       {info?.coop && s.compatibility != null && (
         <p className="text-center text-sm font-semibold" data-testid="compat-live">So far you're <span className="text-[var(--brand)]">{s.compatibility}%</span> in sync</p>
       )}
-      {prev && <PrevRound key={prev.id} round={prev} gameType={s.gameType} names={names} meId={state.me.id} />}
+      {prev && <PrevRound key={prev.id} round={prev} gameType={s.gameType} names={names} meId={state.me.id} settings={s.settings} />}
 
       <AnimatePresence mode="wait">
         <motion.div key={round.id + round.status} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
@@ -121,9 +121,9 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
   );
 }
 
-function PrevRound({ round, gameType, names, meId }: { round: import("@/lib/game/state").RoundView; gameType: string; names: Record<string, string>; meId: string }) {
+function PrevRound({ round, gameType, names, meId, settings }: { round: import("@/lib/game/state").RoundView; gameType: string; names: Record<string, string>; meId: string; settings?: Record<string, any> }) {
   const v = useVerification(round, gameType);
-  const d = describeRound(round, gameType, names, meId);
+  const d = describeRound(round, gameType, names, meId, settings);
   return (
     <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
       className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-4 py-3" style={{ background: "var(--surface-2)" }} data-testid="prev-round">

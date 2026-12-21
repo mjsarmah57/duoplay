@@ -5,14 +5,14 @@
 Private two-player mini-games with cryptographically sealed answers. This repo covers **all five roadmap phases**:
 
 - the platform: auth, dashboard, rooms, lobby and live sync
-- **11 games** on one server-authoritative anti-cheat engine
+- **14 games** on one server-authoritative anti-cheat engine
 - **Trust Mode** and **Couple Mode**
 - social features: chat, emoji reactions, friends, history, leaderboards, daily challenges
 - production hardening
 
 | Group | Games |
 |---|---|
-| Classic | Guess the Number · Guess the Color · Guess the Word · Tic Tac Toe · Memory Match |
+| Classic | Code Breaker (numbers or colours, exact/partial feedback) · Guess the Number · Guess the Color · Guess the Word · Hangman · Connect Four · Tic Tac Toe · Memory Match |
 | Trust Mode (both commit, simultaneous reveal) | Rock Paper Scissors · Quick Quiz Battle · Number Mind Meld · Colour Mind Meld |
 | Couples & friends | Would You Rather · Couple Mode (packs: how well do you know me, who's more likely, this or that, relationship trivia, today's couple questions, your own private questions) |
 
@@ -37,8 +37,8 @@ It runs the same SQL engine, RLS policies and triggers as production.
 ## Tests
 
 ```bash
-npm test            # 74 unit + integration tests (real Postgres engine via PGlite)
-npm run build && npm run test:e2e   # 11 Playwright tests: two separate browser contexts play the games
+npm test            # 87 unit + integration tests (real Postgres engine via PGlite)
+npm run build && npm run test:e2e   # 15 Playwright tests: two separate browser contexts play the games
 ```
 
 | Spec requirement (§15)            | Where it's tested |
@@ -68,13 +68,19 @@ Per game, the suite checks rules and anti-cheat properties:
 - Memory: the layout stays hidden, faces are revealed only when flipped, the layout is verified at the end, and idle turns pass.
 - Social: chat membership and limits; friend requests only between people who've played together; per-game stats; daily challenges; cleanup.
 
+## Code Breaker, Hangman, Connect Four
+
+- **Code Breaker** (Mastermind / Bulls & Cows): the setter seals a 3–6 symbol code made of numbers 0–9 or 6/8 colours, with repeats on or off. After each guess the database returns **● exact** (right symbol, right position) and **○ partial** (right symbol, wrong position), computed with correct duplicate handling. The code never leaves Postgres until the round ends.
+- **Hangman:** the setter seals a word or phrase. Only revealed letters are published (as a mask). Wrong letters and wrong solves cost hearts; correct letters are free.
+- **Connect Four:** a 7×6 board where the server applies gravity, rejects full columns and out-of-turn moves, and detects horizontal, vertical and diagonal fours. Each turn has a timer.
+
 ## Game families
 
 | Family | Flow | Hidden information |
 |---|---|---|
-| `secret` (number, color, word) | Setter locks a secret, guesser guesses; roles alternate | The setter's answer, sealed and evaluated inside Postgres |
+| `secret` (number, color, word, codebreaker, hangman) | Setter locks a secret, guesser guesses; roles alternate | The setter's answer, sealed and evaluated inside Postgres |
 | `duel` / **Trust Mode** (rps, quiz, wyr, couple, sync) | Both players commit privately; the round resolves when both have locked or time runs out | Both answers sealed; quiz answer keys are **sealed by the server** when the question is asked |
-| `board` (tictactoe, memory) | Server-validated turns, per-turn timer | Memory's card layout is **sealed by the server** at deal time; only flipped cards are revealed |
+| `board` (tictactoe, memory, connect4) | Server-validated turns, per-turn timer | Memory's card layout is **sealed by the server** at deal time; only flipped cards are revealed |
 
 Server-side secrets use the same commitment scheme, with the all-zero UUID as the "player". The results screen verifies every seal in the browser: each player's answer plus the server's key or layout.
 
@@ -160,6 +166,8 @@ db/migrations/          0001 schema + RLS + immutability triggers
                         0002 game engine (transactional plpgsql)
                         0003 emoji reactions
                         0004 engine v2: all families, Trust Mode, chat, friends, custom questions, daily, cleanup
+                        0006 pinned search_path (Supabase advisor)
+                        0007 Code Breaker, Hangman, Connect Four (wraps earlier functions as *_base)
                         0005 question banks (GENERATED from src/lib/content/banks.ts via `npm run content`)
 src/lib/crypto/         commitment scheme (isomorphic: server + browser)
 src/lib/game/           service (mutations), state (redacted views), schemas (Zod), rpc, errors

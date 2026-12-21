@@ -11,7 +11,8 @@ import { Seal } from "./Seal";
 import { ColorPicker, hexToRgb } from "./ColorPicker";
 import { rememberSeals } from "./seen";
 import { DuelBoard } from "./DuelBoard";
-import { TicTacToe, Memory } from "./BoardGames";
+import { TicTacToe, Memory, ConnectFour } from "./BoardGames";
+import { CodeBreakerSetter, CodeBreakerGuesser, HangmanSetter, HangmanBoard } from "./SecretGames";
 
 type Props = { state: RoomState; round: RoundView; refresh: () => Promise<void>; names: Record<string, string> };
 
@@ -22,8 +23,20 @@ export function GameBoard({ state, round, refresh, names }: Props) {
   const gt = state.session!.gameType;
   if (gt === "tictactoe") return <TicTacToe state={state} round={round} refresh={refresh} names={names} />;
   if (gt === "memory") return <Memory state={state} round={round} refresh={refresh} names={names} />;
-  if (!["number", "color", "word"].includes(gt)) return <DuelBoard state={state} round={round} refresh={refresh} names={names} />;
-  const game = gt as "number" | "color" | "word";
+  if (gt === "connect4") return <ConnectFour state={state} round={round} refresh={refresh} names={names} />;
+  if (gt === "codebreaker" || gt === "hangman") {
+    const settings = state.session!.settings as Record<string, any>;
+    const opp = names[round.myRole === "setter" ? round.guesserId : round.setterId];
+    if (round.status === "setting") {
+      if (round.myRole !== "setter") return <Waiting icon={<Hourglass size={30} />} title={`${opp} is making a secret ${gt === "codebreaker" ? "code" : "word"}`}
+        text="You'll get a sealed fingerprint of it the moment it's locked — before your first guess." />;
+      return gt === "codebreaker" ? <CodeBreakerSetter settings={settings} round={round} refresh={refresh} /> : <HangmanSetter round={round} refresh={refresh} />;
+    }
+    if (gt === "hangman") return <HangmanBoard round={round} settings={settings} interactive={round.myRole === "guesser"} refresh={refresh} setterName={opp} />;
+    if (round.myRole === "guesser") return <CodeBreakerGuesser settings={settings} round={round} refresh={refresh} setterName={opp} />;
+  }
+  if (!["number", "color", "word", "codebreaker"].includes(gt)) return <DuelBoard state={state} round={round} refresh={refresh} names={names} />;
+  const game = gt as "number" | "color" | "word";   // (codebreaker setter falls through to the shared "opponent is guessing" view)
   const settings = state.session!.settings as Record<string, number | string | boolean>;
   const opp = names[round.myRole === "setter" ? round.guesserId : round.setterId];
 

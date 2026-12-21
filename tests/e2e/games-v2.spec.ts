@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { newPlayer, createRoom, state, readyBoth } from "./helpers";
 
+// Close every browser context a test opened, so idle pollers never load later tests.
+test.afterEach(async ({ browser }) => { await Promise.all(browser.contexts().map((c) => c.close())); });
+
 async function pair(browser: import("@playwright/test").Browser, game: string, bestOf: string | null = "1 round",
                     configure?: (d: import("@playwright/test").Locator) => Promise<void>) {
   const alice = await newPlayer(browser, "Alice");
@@ -48,11 +51,9 @@ test("Quick Quiz Battle: question key sealed by the server and verified", async 
   const { alice, bob } = await pair(browser, "Quick Quiz Battle", null, async (d) => { await d.getByLabel("Questions").fill("3"); });
   await readyBoth(alice, bob);
   for (let i = 0; i < 3; i++) {
-    await expect(alice.getByTestId("prompt")).toBeVisible();
-    const before = await alice.getByTestId("prompt").textContent();
+    await expect(alice.getByText(`question ${i + 1} of 3`)).toBeVisible();
     await alice.getByTestId("option-0").click();
     await bob.getByTestId("option-1").click();
-    if (i < 2) await expect(alice.getByTestId("prompt")).not.toHaveText(before!);
   }
   await expect(alice.getByTestId("results")).toBeVisible();
   await expect(alice.getByTestId("verify-badge").first()).toHaveText("VERIFIED");
@@ -112,11 +113,11 @@ test("Couple Mode with private custom questions, chat, compatibility result", as
   await readyBoth(alice, bob);
   await expect(alice.getByTestId("prompt")).toHaveText("Our next trip?");
   for (let i = 0; i < 3; i++) {
+    // Prompts can repeat the same heading ("This or that?"), so wait on the question counter.
+    await expect(alice.getByText(`question ${i + 1} of 3`)).toBeVisible();
     await expect(alice.getByTestId("option-0")).toBeEnabled();
-    const before = await alice.getByTestId("prompt").textContent();
     await alice.getByTestId("option-0").click();
     await bob.getByTestId("option-0").click();
-    if (i < 2) await expect(alice.getByTestId("prompt")).not.toHaveText(before!);
   }
   await expect(alice.getByTestId("compatibility")).toHaveText(/\d+(\.\d)?%/);
   await alice.screenshot({ path: "test-results/couple-results.png", fullPage: true });

@@ -92,7 +92,7 @@ export function Results({ state, session, onPlayAgain, busy, refresh }: { state:
         <h2 className="text-lg font-bold">{info?.family === "duel" && !["rps"].includes(session.gameType) ? "Answers" : "Rounds"}</h2>
         <ul className="mt-3 divide-y divide-[var(--line)]">
           {session.rounds.filter((r) => r.status === "finished").map((r) => {
-            const d = describeRound(r, session.gameType, names, state.me.id);
+            const d = describeRound(r, session.gameType, names, state.me.id, session.settings);
             return (
               <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm">
                 <span className="muted w-8 font-semibold">#{r.number}</span>{d.visual}<span className="min-w-0 flex-1">{d.text}</span>

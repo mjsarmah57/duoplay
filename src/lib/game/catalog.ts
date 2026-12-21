@@ -1,4 +1,4 @@
-import { Hash, Palette, Type, Scissors, Grid3x3, Brain, Scale, Layers, Heart, Waves, Droplets, type LucideIcon } from "lucide-react";
+import { Hash, Palette, Type, Scissors, Grid3x3, Brain, Scale, Layers, Heart, Waves, Droplets, KeyRound, SpellCheck, CircleDot, type LucideIcon } from "lucide-react";
 import type { GameType } from "./schemas";
 
 export type Family = "secret" | "duel" | "board";
@@ -8,12 +8,18 @@ export interface GameInfo {
 }
 
 export const GAMES: GameInfo[] = [
+  { id: "codebreaker", name: "Code Breaker", icon: KeyRound, family: "secret", group: "Classic", bestOf: true,
+    blurb: "Lock a code of digits or colours. Your partner learns which are in the exact spot, and which are just in the code." },
   { id: "number", name: "Guess the Number", icon: Hash, family: "secret", group: "Classic", bestOf: true,
     blurb: "One locks a number, the other hunts it down with Too High / Too Low." },
   { id: "color", name: "Guess the Color", icon: Palette, family: "secret", group: "Classic", bestOf: true,
     blurb: "Lock a secret shade. Chase it with a palette and a similarity meter." },
   { id: "word", name: "Guess the Word", icon: Type, family: "secret", group: "Classic", bestOf: true,
     blurb: "Lock a word. Green for right spot, yellow for right letter." },
+  { id: "hangman", name: "Hangman", icon: SpellCheck, family: "secret", group: "Classic", bestOf: true,
+    blurb: "Lock a word or phrase. Letters appear as they're guessed — wrong ones cost a heart." },
+  { id: "connect4", name: "Connect Four", icon: CircleDot, family: "board", group: "Classic", bestOf: true,
+    blurb: "Drop discs, get four in a row. The server applies gravity and checks every line." },
   { id: "tictactoe", name: "Tic Tac Toe", icon: Grid3x3, family: "board", group: "Classic", bestOf: true,
     blurb: "Server-checked turns. No sneaky double moves." },
   { id: "memory", name: "Memory Match", icon: Layers, family: "board", group: "Classic", bestOf: false,

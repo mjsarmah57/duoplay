@@ -2,6 +2,7 @@
 import type { RoundView } from "@/lib/game/state";
 import { Answer } from "./Fairness";
 import { RPS, promptText, optionLabel } from "./DuelBoard";
+import { CodeView } from "./SecretGames";
 
 const OUT: Record<string, string> = {
   solved: "cracked it", failed: "survived", timeout: "ran out of time", setter_timeout: "secret never locked",
@@ -9,13 +10,29 @@ const OUT: Record<string, string> = {
 };
 
 /** One-line human summary of a finished round, for any game. */
-export function describeRound(r: RoundView, gameType: string, names: Record<string, string>, meId: string): { visual?: React.ReactNode; text: string } {
+export function describeRound(r: RoundView, gameType: string, names: Record<string, string>, meId: string, settings?: Record<string, any>): { visual?: React.ReactNode; text: string } {
   const res = r.result ?? {};
   const ans = (res.answers ?? {}) as Record<string, string | null>;
-  const ids = Object.keys(ans);
+  // Always list players in seat order (names is built from players sorted by seat),
+  // never in JSON key order, which depends on the UUIDs.
+  const ids = [...Object.keys(names).filter((id) => id in ans), ...Object.keys(ans).filter((id) => !(id in names))];
   const other = ids.find((i) => i !== meId) ?? "";
   const nm = (id: string | null | undefined) => (id ? names[id] ?? "Player" : "—");
   switch (gameType) {
+    case "codebreaker":
+      return {
+        visual: r.reveal ? <CodeView code={r.reveal.answer} mode={String(settings?.mode ?? "digits")} size={24} /> : undefined,
+        text: r.outcome === "solved" ? `${nm(r.guesserId)} cracked it in ${r.attemptsUsed} ${r.attemptsUsed === 1 ? "try" : "tries"}`
+          : r.outcome === "setter_timeout" ? `${nm(r.setterId)} didn't lock in time` : `${nm(r.setterId)}'s code stayed unbroken`,
+      };
+    case "hangman":
+      return {
+        visual: r.reveal ? <span className="display text-lg font-bold uppercase tracking-wider">{r.reveal.answer}</span> : undefined,
+        text: r.outcome === "solved" ? `${nm(r.guesserId)} solved it with ${r.maxAttempts - r.attemptsUsed} ${r.maxAttempts - r.attemptsUsed === 1 ? "heart" : "hearts"} left`
+          : r.outcome === "setter_timeout" ? `${nm(r.setterId)} didn't lock in time` : `${nm(r.setterId)}'s word survived`,
+      };
+    case "connect4":
+      return { text: r.winnerId ? `${nm(r.winnerId)} connected four${r.outcome === "turn_timeout" ? " (on time)" : ""}` : "Board full — draw" };
     case "number": case "color": case "word":
       return {
         visual: r.reveal ? <Answer gameType={gameType} answer={r.reveal.answer} /> : undefined,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const AVATARS = ["nova", "blaze", "orbit", "pixel", "lumen", "echo", "drift", "spark"] as const;
-export const GAME_TYPES = ["number", "color", "word", "rps", "tictactoe", "quiz", "wyr", "memory", "sync_number", "sync_color", "couple"] as const;
+export const GAME_TYPES = ["number", "color", "word", "rps", "tictactoe", "quiz", "wyr", "memory", "sync_number", "sync_color", "couple", "codebreaker", "hangman", "connect4"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export const nickname = z.string().trim().min(2).max(20).regex(/^[A-Za-z0-9 _.\-]+$/, "Letters, numbers, spaces, _ . - only");
@@ -24,6 +24,10 @@ export const RoomSettings = z.object({
   questions: z.number().int().min(3).max(15).optional(),
   category: z.enum(["mixed", "general", "science", "geography", "tech", "india"]).optional(),
   pack: z.enum(["mix", "know_me", "more_likely", "this_or_that", "trivia", "daily", "custom"]).optional(),
+  mode: z.enum(["digits", "colors"]).optional(),
+  colors: z.union([z.literal(6), z.literal(8)]).optional(),
+  repeats: z.boolean().optional(),
+  lives: z.number().int().min(4).max(12).optional(),
 }).strict();
 export type RoomSettingsInput = z.infer<typeof RoomSettings>;
 
@@ -41,9 +45,9 @@ export const JoinRoomBody = z.union([
 ]);
 
 export const ReadyBody = z.object({ ready: z.boolean() }).strict();
-export const LockBody = z.object({ answer: z.string().trim().min(1).max(16) }).strict();
+export const LockBody = z.object({ answer: z.string().trim().min(1).max(24) }).strict();
 export const GuessBody = z.object({
-  guess: z.string().trim().min(1).max(16),
+  guess: z.string().trim().min(1).max(24),
   clientMoveId: z.string().uuid(),
 }).strict();
 

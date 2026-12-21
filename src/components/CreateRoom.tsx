@@ -9,7 +9,7 @@ import type { GameType as GT } from "@/lib/game/schemas";
 import clsx from "./clsx";
 
 export type GameType = GT;
-export interface RoomConfig { gameType: GameType; bestOf: 1 | 3 | 5; settings: Record<string, number | string> }
+export interface RoomConfig { gameType: GameType; bestOf: 1 | 3 | 5; settings: Record<string, number | string | boolean> }
 
 const GROUPS = ["Classic", "Trust Mode", "Couples & friends"] as const;
 
@@ -23,7 +23,7 @@ function NumField({ k, label, def, s, set, disabled, min, max }: { k: string; la
 
 export function RoomConfigForm({ value, onChange, disabled, compact }: { value: RoomConfig; onChange: (v: RoomConfig) => void; disabled?: boolean; compact?: boolean }) {
   const s = value.settings;
-  const set = (k: string, v: number | string) => onChange({ ...value, settings: { ...s, [k]: v } });
+  const set = (k: string, v: number | string | boolean) => onChange({ ...value, settings: { ...s, [k]: v } });
   const info = GAME_BY_ID[value.gameType];
   const str = (k: string, d: string) => (typeof s[k] === "string" ? (s[k] as string) : d);
   return (
@@ -75,6 +75,40 @@ export function RoomConfigForm({ value, onChange, disabled, compact }: { value: 
           </div>
           <div className="w-28"><NumField k="time_limit_sec" label="Seconds" def={120} s={s} set={set} disabled={disabled} /></div>
         </div>
+      )}
+      {value.gameType === "codebreaker" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end gap-4">
+            <div><Label>Code made of</Label>
+              <Segmented label="Code made of" disabled={disabled} value={str("mode", "digits")}
+                options={[{ value: "digits", label: "Numbers 0–9" }, { value: "colors", label: "Colours" }]}
+                onChange={(v) => onChange({ ...value, settings: { ...s, mode: v, ...(v === "colors" ? { colors: 6 } : {}) } })} /></div>
+            {str("mode", "digits") === "colors" && (
+              <div><Label>Palette</Label>
+                <Segmented label="Palette size" disabled={disabled} value={typeof s.colors === "number" ? s.colors : 6}
+                  options={[{ value: 6, label: "6 colours" }, { value: 8, label: "8 colours" }]} onChange={(v) => set("colors", v)} /></div>
+            )}
+            <div><Label>Repeats</Label>
+              <Segmented label="Repeats" disabled={disabled} value={s.repeats === true ? "yes" : "no"}
+                options={[{ value: "no", label: "Off" }, { value: "yes", label: "On" }]}
+                onChange={(v) => onChange({ ...value, settings: { ...s, repeats: v === "yes" } as never })} /></div>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <NumField k="length" label="Code length" def={4} s={s} set={set} disabled={disabled} min={3} max={6} />
+            <NumField k="attempts" label="Tries" def={10} s={s} set={set} disabled={disabled} min={1} max={20} />
+            <NumField k="time_limit_sec" label="Seconds" def={300} s={s} set={set} disabled={disabled} />
+          </div>
+          <p className="muted text-xs">Each guess shows ● for the right symbol in the exact position and ○ for the right symbol in the wrong position.</p>
+        </div>
+      )}
+      {value.gameType === "hangman" && (
+        <div className="grid grid-cols-2 gap-3">
+          <NumField k="lives" label="Hearts (wrong guesses allowed)" def={7} s={s} set={set} disabled={disabled} min={4} max={12} />
+          <NumField k="time_limit_sec" label="Seconds" def={240} s={s} set={set} disabled={disabled} />
+        </div>
+      )}
+      {value.gameType === "connect4" && (
+        <div className="w-40"><NumField k="time_limit_sec" label="Secs per turn" def={30} s={s} set={set} disabled={disabled} /></div>
       )}
       {value.gameType === "word" && (
         <div className="grid grid-cols-3 gap-3">

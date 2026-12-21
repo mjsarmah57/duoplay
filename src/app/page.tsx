@@ -79,7 +79,7 @@ export default function Landing() {
       </section>
 
       <section id="games" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="display-wide text-4xl font-bold sm:text-5xl">Eleven games, one fair engine</h2>
+        <h2 className="display-wide text-4xl font-bold sm:text-5xl">Fourteen games, one fair engine</h2>
         <p className="muted mt-3 max-w-xl text-lg">Every one runs on the server — turns, timers, answers and scores — so nobody can bend the rules from their browser.</p>
         {(["Classic", "Trust Mode", "Couples & friends"] as const).map((group) => (
           <div key={group} className="mt-10">

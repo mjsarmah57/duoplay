@@ -9,6 +9,7 @@ export async function newPlayer(browser: Browser, nickname: string, startUrl = "
   await page.getByLabel("Nickname").fill(nickname);
   await page.getByRole("radio", { name: "spark" }).click();
   await page.getByRole("button", { name: "Start playing" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/signin"));   // session cookie is set by now
   return page;
 }
 
