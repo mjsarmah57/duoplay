@@ -34,7 +34,7 @@ export async function createRoom(db: Db, userId: string, game: GameType, bestOf:
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       return await rpc<{ room_id: string; code: string }>(db, "create_room",
-        [userId, generateRoomCode(), generateInviteToken(), game, bestOf, JSON.stringify(settings ?? {})]);
+        [userId, generateRoomCode(), generateInviteToken(), game, bestOf, settings ?? {}]);
     } catch (e) {
       // Unique-code collision: try a fresh code.
       if (e instanceof Error && /duplicate key|unique/i.test(e.message) && !(e instanceof GameError)) continue;
@@ -76,7 +76,7 @@ export const setReady = (db: Db, userId: string, roomId: string, ready: boolean)
   rpc(db, "set_ready", [userId, roomId, ready]);
 
 export const updateRoom = (db: Db, userId: string, roomId: string, game: GameType, bestOf: number, settings: RoomSettingsInput) =>
-  rpc(db, "update_room", [userId, roomId, game, bestOf, JSON.stringify(settings ?? {})]);
+  rpc(db, "update_room", [userId, roomId, game, bestOf, settings ?? {}]);
 
 export const startGame = (db: Db, userId: string, roomId: string) => rpc(db, "start_game", [userId, roomId]);
 export const heartbeat = (db: Db, userId: string, roomId: string) => rpc(db, "heartbeat", [userId, roomId]);
@@ -125,7 +125,7 @@ export const friendRequest = (db: Db, userId: string, target: string) => rpc<{ s
 export const friendRespond = (db: Db, userId: string, requester: string, accept: boolean) => rpc(db, "friend_respond", [userId, requester, accept]);
 export const friendRemove = (db: Db, userId: string, other: string) => rpc(db, "friend_remove", [userId, other]);
 export const addCustomQuestion = (db: Db, userId: string, roomId: string, kind: string, text: string, options: string[] | undefined) =>
-  rpc<{ id: string }>(db, "add_custom_question", [userId, roomId, kind, text, JSON.stringify(options ?? [])]);
+  rpc<{ id: string }>(db, "add_custom_question", [userId, roomId, kind, text, options ?? []]);
 export const deleteCustomQuestion = (db: Db, userId: string, id: string) => rpc(db, "delete_custom_question", [userId, id]);
 export const dailyChallenge = (db: Db, date: string) =>
   rpc<{ date: string; game: string; title: string; settings: Record<string, unknown> }>(db, "daily_challenge", [date]);

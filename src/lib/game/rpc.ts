@@ -11,9 +11,15 @@ const ALLOWED = new Set([
 /** Call a private.* game function. Arguments are always bound parameters. */
 export async function rpc<T = Record<string, unknown>>(db: Db, fn: string, args: unknown[]): Promise<T> {
   if (!ALLOWED.has(fn)) throw new Error(`Unknown rpc ${fn}`);
-  const placeholders = args.map((_, i) => `$${i + 1}`).join(", ");
+  // JSON arguments (objects/arrays) are sent as text and cast explicitly. Drivers
+  // disagree on how to bind them: postgres.js JSON-encodes a pre-stringified value
+  // a second time (a jsonb *string*), and turns JS arrays into Postgres arrays.
+  const params = args.map((a) => (a !== null && typeof a === "object" ? JSON.stringify(a) : a));
+  const placeholders = args
+    .map((a, i) => (a !== null && typeof a === "object" ? `$${i + 1}::text::jsonb` : `$${i + 1}`))
+    .join(", ");
   try {
-    const rows = await db.query<{ r: T }>(`select private.${fn}(${placeholders}) as r`, args);
+    const rows = await db.query<{ r: T }>(`select private.${fn}(${placeholders}) as r`, params);
     const r = rows[0]?.r;
     return (typeof r === "string" ? JSON.parse(r) : r) as T;
   } catch (e) {
