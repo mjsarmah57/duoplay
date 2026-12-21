@@ -1,0 +1,54 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/jetbrains-mono";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Bricolage Grotesque Variable";
+  --font-sans: "Figtree Variable";
+  --font-mono: "JetBrains Mono Variable";
+  --bg: #f3f2fa; --surface: #ffffff; --surface-2: #ebe9f7; --line: #dcd9ef;
+  --text: #101124; --muted: #5b5d7e;
+  --p1: #0891b2; --p2: #db2777; --brand: #7c3aed;
+}
+.dark {
+  --bg: #101124; --surface: #191b35; --surface-2: #23264a; --line: #2e3160;
+  --text: #ffffff; --muted: #a3a6cf;
+  --p1: #22d3ee; --p2: #ec4899; --brand: #8b5cf6;
+}
+
+html { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font-sans); font-feature-settings: "ss01"; }
+::selection { background: var(--brand); color: #fff; }
+
+@layer components {
+  .surface { background: var(--surface); border: 1px solid var(--line); }
+  .muted { color: var(--muted); }
+  .display { font-family: var(--font-display); font-variation-settings: "wdth" 100; letter-spacing: -0.02em; }
+  .display-wide { font-family: var(--font-display); font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: -0.03em; }
+  .hash { font-family: var(--font-mono); font-size: 0.78rem; word-break: break-all; line-height: 1.5; }
+  .focus-ring { @apply outline-none focus-visible:ring-2 focus-visible:ring-offset-2; --tw-ring-color: var(--brand); --tw-ring-offset-color: var(--bg); }
+  .input {
+    @apply w-full rounded-xl px-4 py-3 text-base focus-ring;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+  }
+  .input::placeholder { color: var(--muted); }
+}
+
+/* the signature: the sealed lock card */
+.seal {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(34,211,238,.18), transparent 55%),
+    radial-gradient(120% 80% at 100% 100%, rgba(236,72,153,.18), transparent 55%),
+    var(--surface);
+  border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--line));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }

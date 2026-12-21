@@ -1,0 +1,42 @@
+import { Hash, Palette, Type, Scissors, Grid3x3, Brain, Scale, Layers, Heart, Waves, Droplets, type LucideIcon } from "lucide-react";
+import type { GameType } from "./schemas";
+
+export type Family = "secret" | "duel" | "board";
+export interface GameInfo {
+  id: GameType; name: string; icon: LucideIcon; family: Family; group: "Classic" | "Trust Mode" | "Couples & friends";
+  blurb: string; bestOf: boolean; coop?: boolean;
+}
+
+export const GAMES: GameInfo[] = [
+  { id: "number", name: "Guess the Number", icon: Hash, family: "secret", group: "Classic", bestOf: true,
+    blurb: "One locks a number, the other hunts it down with Too High / Too Low." },
+  { id: "color", name: "Guess the Color", icon: Palette, family: "secret", group: "Classic", bestOf: true,
+    blurb: "Lock a secret shade. Chase it with a palette and a similarity meter." },
+  { id: "word", name: "Guess the Word", icon: Type, family: "secret", group: "Classic", bestOf: true,
+    blurb: "Lock a word. Green for right spot, yellow for right letter." },
+  { id: "tictactoe", name: "Tic Tac Toe", icon: Grid3x3, family: "board", group: "Classic", bestOf: true,
+    blurb: "Server-checked turns. No sneaky double moves." },
+  { id: "memory", name: "Memory Match", icon: Layers, family: "board", group: "Classic", bestOf: false,
+    blurb: "One shuffled board, dealt and sealed by the server." },
+  { id: "rps", name: "Rock Paper Scissors", icon: Scissors, family: "duel", group: "Trust Mode", bestOf: true,
+    blurb: "Both moves sealed, revealed together. Ties replay." },
+  { id: "quiz", name: "Quick Quiz Battle", icon: Brain, family: "duel", group: "Trust Mode", bestOf: false,
+    blurb: "Same questions, same clock. Faster right answers score more." },
+  { id: "sync_number", name: "Number Mind Meld", icon: Waves, family: "duel", group: "Trust Mode", bestOf: false, coop: true,
+    blurb: "Both secretly pick 1–100. Score how in sync you are." },
+  { id: "sync_color", name: "Colour Mind Meld", icon: Droplets, family: "duel", group: "Trust Mode", bestOf: false, coop: true,
+    blurb: "Both secretly pick a colour. How close did your minds get?" },
+  { id: "wyr", name: "Would You Rather", icon: Scale, family: "duel", group: "Couples & friends", bestOf: false, coop: true,
+    blurb: "Answer privately, reveal together, see your match %." },
+  { id: "couple", name: "Couple Mode", icon: Heart, family: "duel", group: "Couples & friends", bestOf: false, coop: true,
+    blurb: "How well do you know me, who's more likely, this or that — plus your own questions." },
+];
+export const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g])) as Record<GameType, GameInfo>;
+export const gameName = (id: string) => GAME_BY_ID[id as GameType]?.name ?? id;
+
+export const COUPLE_PACKS = [
+  { id: "mix", name: "Mix of everything" }, { id: "know_me", name: "How well do you know me?" },
+  { id: "more_likely", name: "Who is more likely to…" }, { id: "this_or_that", name: "This or That" },
+  { id: "trivia", name: "Relationship trivia" }, { id: "daily", name: "Today's couple questions" },
+  { id: "custom", name: "Our own questions" },
+] as const;
