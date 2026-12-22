@@ -12,7 +12,7 @@ import { GamePreview } from "./GamePreview";
 export type GameType = GT;
 export interface RoomConfig { gameType: GameType; bestOf: 1 | 3 | 5; settings: Record<string, number | string | boolean> }
 
-const GROUPS = ["Classic", "Trust Mode", "Couples & friends"] as const;
+const GROUPS = ["Classic", "Board games", "Trust Mode", "Couples & friends"] as const;
 
 function NumField({ k, label, def, s, set, disabled, min, max }: { k: string; label: string; def: number; s: Record<string, any>; set: (k: string, v: number) => void; disabled?: boolean; min?: number; max?: number }) {
   return (
@@ -117,6 +117,28 @@ export function RoomConfigForm({ value, onChange, disabled, compact }: { value: 
           <NumField k="lives" label="Hearts (wrong guesses allowed)" def={7} s={s} set={set} disabled={disabled} min={4} max={12} />
           <NumField k="time_limit_sec" label="Seconds" def={240} s={s} set={set} disabled={disabled} />
         </div>
+      )}
+      {value.gameType === "ludo" && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><Label>Tokens each</Label>
+            <Segmented label="Tokens each" disabled={disabled} value={s.tokens === 2 ? 2 : 4}
+              options={[{ value: 2, label: "2 — quick game" }, { value: 4, label: "4 — classic" }]} onChange={(v) => set("tokens", v)} /></div>
+          <div className="w-32"><NumField k="time_limit_sec" label="Secs per move" def={30} s={s} set={set} disabled={disabled} min={10} max={120} /></div>
+        </div>
+      )}
+      {value.gameType === "snakes" && (
+        <div className="w-40"><NumField k="time_limit_sec" label="Secs per roll" def={20} s={s} set={set} disabled={disabled} min={10} max={120} /></div>
+      )}
+      {value.gameType === "dots" && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><Label>Board</Label>
+            <Segmented label="Board size" disabled={disabled} value={typeof s.size === "number" ? s.size : 4}
+              options={[{ value: 3, label: "3×3" }, { value: 4, label: "4×4" }, { value: 5, label: "5×5" }]} onChange={(v) => set("size", v)} /></div>
+          <div className="w-32"><NumField k="time_limit_sec" label="Secs per turn" def={30} s={s} set={set} disabled={disabled} min={10} max={120} /></div>
+        </div>
+      )}
+      {value.gameType === "reversi" && (
+        <div className="w-40"><NumField k="time_limit_sec" label="Secs per turn" def={30} s={s} set={set} disabled={disabled} min={10} max={120} /></div>
       )}
       {value.gameType === "connect4" && (
         <div className="w-40"><NumField k="time_limit_sec" label="Secs per turn" def={30} s={s} set={set} disabled={disabled} /></div>

@@ -16,8 +16,8 @@ type P = { id: string };
 function Defs({ id }: P) {
   const sphere = (name: string, c: string) => (
     <radialGradient key={name} id={`${id}-${name}`} cx=".36" cy=".3" r=".75">
-      <stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset=".16" stopColor="#fff" stopOpacity=".15" />
-      <stop offset=".24" stopColor={shade(c, 0.1)} /><stop offset=".7" stopColor={c} /><stop offset="1" stopColor={shade(c, -0.45)} />
+      <stop offset="0" stopColor="#fff" /><stop offset=".12" stopColor={shade(c, 0.55)} />
+      <stop offset=".3" stopColor={shade(c, 0.1)} /><stop offset=".7" stopColor={c} /><stop offset="1" stopColor={shade(c, -0.45)} />
     </radialGradient>
   );
   return (
@@ -206,6 +206,78 @@ const SCENES: Record<GameType, (p: P) => React.ReactNode> = {
       <text x="80" y="54" textAnchor="middle" fontSize="9" fontWeight="800" fill="#3a2706">OR</text>
     </g>
   ),
+  ludo: ({ id }) => {
+    const u = 5.6, ox = 38, oy = 8;                       // 15×15 board in 84 units
+    const X = (c: number) => ox + c * u, Y = (r: number) => oy + r * u;
+    return (
+      <g>
+        <g filter={`url(#${id}-drop)`}><rect x={ox - 2} y={oy - 2} width={15 * u + 4} height={15 * u + 4} rx="3" fill="#8a5a2f" /></g>
+        <rect x={ox} y={oy} width={15 * u} height={15 * u} fill="#fbf7ef" />
+        {[[0, 0, RED], [0, 9, GREEN], [9, 9, GOLD], [9, 0, BLUE]].map(([r, c, col]) => (
+          <g key={`${r}${c}`}><rect x={X(c as number)} y={Y(r as number)} width={6 * u} height={6 * u} fill={col as string} />
+            <rect x={X((c as number) + 0.9)} y={Y((r as number) + 0.9)} width={4.2 * u} height={4.2 * u} rx="1.5" fill="#fbf7ef" /></g>
+        ))}
+        <rect x={X(1)} y={Y(7)} width={5 * u} height={u} fill={RED} /><rect x={X(9)} y={Y(7)} width={5 * u} height={u} fill={GOLD} />
+        <rect x={X(7)} y={Y(1)} width={u} height={5 * u} fill={GREEN} /><rect x={X(7)} y={Y(9)} width={u} height={5 * u} fill={BLUE} />
+        <path d={`M${X(6)} ${Y(6)} L${X(7.5)} ${Y(7.5)} L${X(6)} ${Y(9)}Z`} fill={RED} /><path d={`M${X(9)} ${Y(6)} L${X(9)} ${Y(9)} L${X(7.5)} ${Y(7.5)}Z`} fill={GOLD} />
+        <path d={`M${X(6)} ${Y(6)} L${X(9)} ${Y(6)} L${X(7.5)} ${Y(7.5)}Z`} fill={GREEN} /><path d={`M${X(6)} ${Y(9)} L${X(9)} ${Y(9)} L${X(7.5)} ${Y(7.5)}Z`} fill={BLUE} />
+        {[[2.5, 2.5, "r"], [4.5, 2.5, "r"], [6.5, 3.5, "r"], [8.5, 12.5, "y"], [12.5, 10.5, "y"], [7.5, 11.5, "y"]].map(([r, c, k], i) => (
+          <Ball key={i} id={id} x={X(c as number)} y={Y(r as number)} r={u * 0.42} c={k as string} />
+        ))}
+        <g transform="translate(12 52) rotate(-12)" filter={`url(#${id}-drop)`}>
+          <rect width="22" height="22" rx="5" fill={`url(#${id}-card)`} />
+          {[[6, 6], [16, 6], [11, 11], [6, 16], [16, 16]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" fill="#2a1d13" />)}
+        </g>
+      </g>
+    );
+  },
+  snakes: ({ id }) => (
+    <g>
+      <g filter={`url(#${id}-drop)`}><rect x="33" y="3" width="94" height="94" rx="5" fill="#2f8f5c" /></g>
+      {Array.from({ length: 25 }, (_, i) => (
+        <rect key={i} x={37 + (i % 5) * 17.2} y={7 + Math.floor(i / 5) * 17.2} width="17.2" height="17.2" fill={(i + Math.floor(i / 5)) % 2 ? "#e9cf9e" : "#f6e7c8"} />
+      ))}
+      <g transform="translate(52 84) rotate(-58)">
+        {[0, 1, 2, 3, 4, 5].map((k) => <rect key={k} x={6 + k * 9} y="-5" width="2" height="10" fill="#a8743f" />)}
+        <rect x="0" y="-6" width="62" height="2" rx="1" fill="#8a5a2f" /><rect x="0" y="4" width="62" height="2" rx="1" fill="#8a5a2f" />
+      </g>
+      <path d="M108 18 C 84 34, 120 52, 96 66 S 84 86, 74 88" stroke="#1d6540" strokeWidth="8" fill="none" strokeLinecap="round" />
+      <path d="M108 18 C 84 34, 120 52, 96 66 S 84 86, 74 88" stroke="#3fb46d" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+      <ellipse cx="108" cy="17" rx="6" ry="4.6" fill="#3fb46d" stroke="#1d6540" strokeWidth="1" />
+      <circle cx="105.5" cy="16" r="1.3" fill="#fff" /><circle cx="110.5" cy="16" r="1.3" fill="#fff" />
+      <Ball id={id} x={46} y={66} r={5.5} c="r" /><Ball id={id} x={98} y={42} r={5.5} c="y" />
+    </g>
+  ),
+  dots: ({ id }) => {
+    const g = 20, ox = 40, oy = 10, P = (c: number, r: number) => [ox + c * g, oy + r * g];
+    const red = [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 1, 1], [0, 1, 1, 1], [2, 2, 3, 2], [3, 1, 3, 2]];
+    const gold = [[1, 0, 2, 0], [2, 1, 2, 2], [0, 2, 0, 3], [1, 3, 2, 3], [3, 3, 4, 3]];
+    return (
+      <g>
+        <g filter={`url(#${id}-drop)`}><rect x="30" y="2" width="100" height="96" fill="#fdfcf7" transform="rotate(-1.5 80 50)" /></g>
+        <rect x={ox + 1} y={oy + 1} width={g - 2} height={g - 2} fill={RED} fillOpacity=".16" />
+        <text x={ox + g / 2} y={oy + g / 2 + 5} textAnchor="middle" fontSize="13" fontFamily="var(--font-chalk)" fontWeight="700" fill="#c8302a">A</text>
+        {red.map(([a, b, c, d], i) => { const [x1, y1] = P(a, b), [x2, y2] = P(c, d); return <line key={`r${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#c8302a" strokeWidth="2.6" strokeLinecap="round" />; })}
+        {gold.map(([a, b, c, d], i) => { const [x1, y1] = P(a, b), [x2, y2] = P(c, d); return <line key={`y${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#b7790b" strokeWidth="2.6" strokeLinecap="round" />; })}
+        {Array.from({ length: 25 }, (_, i) => { const [x, y] = P(i % 5, Math.floor(i / 5)); return <circle key={i} cx={x} cy={y} r="2.4" fill="#2a1d13" />; })}
+      </g>
+    );
+  },
+  reversi: ({ id }) => {
+    const layout = ["..RY..", ".YRRY.", "RRRYY.", ".YYR..", "..R..."];
+    return (
+      <g>
+        <g filter={`url(#${id}-drop)`}><rect x="26" y="4" width="108" height="92" rx="6" fill="#3a2719" /></g>
+        <rect x="31" y="9" width="98" height="82" rx="3" fill="#25804f" />
+        {layout.map((row, r) => row.split("").map((v, c) => (
+          <g key={`${r}${c}`}>
+            <rect x={31 + c * 16.33} y={9 + r * 16.4} width="16.33" height="16.4" fill="none" stroke="#000" strokeOpacity=".25" strokeWidth=".6" />
+            {v !== "." && <Ball id={id} x={39.2 + c * 16.33} y={17.2 + r * 16.4} r={6.4} c={v === "R" ? "r" : "y"} />}
+          </g>
+        )))}
+      </g>
+    );
+  },
   couple: ({ id }) => (
     <g>
       <g filter={`url(#${id}-drop)`}>

@@ -50,7 +50,7 @@ function TableScene() {
   );
 }
 
-const GROUP_TOKEN: Record<string, string> = { Classic: "#2e56d6", "Trust Mode": PIECE.gold, "Couples & friends": PIECE.red };
+const GROUP_TOKEN: Record<string, string> = { Classic: "#2e56d6", "Board games": "#2f8f5c", "Trust Mode": PIECE.gold, "Couples & friends": PIECE.red };
 
 export default function Landing() {
   return (
@@ -84,9 +84,9 @@ export default function Landing() {
       </section>
 
       <section id="games" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="display-wide text-4xl font-semibold sm:text-5xl">Fourteen games, one fair engine</h2>
+        <h2 className="display-wide text-4xl font-semibold sm:text-5xl">Eighteen games, one fair engine</h2>
         <p className="muted mt-3 max-w-xl text-lg">Every one runs on the server — turns, timers, answers and scores — so nobody can bend the rules from their browser.</p>
-        {(["Classic", "Trust Mode", "Couples & friends"] as const).map((group) => (
+        {(["Classic", "Board games", "Trust Mode", "Couples & friends"] as const).map((group) => (
           <div key={group} className="mt-10">
             <h3 className="display flex items-center gap-2.5 text-2xl font-semibold">
               <span className="h-5 w-5 rounded-full" style={{ background: discFace(GROUP_TOKEN[group]) }} />{group}

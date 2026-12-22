@@ -1,9 +1,9 @@
-import { Hash, Palette, Type, Scissors, Grid3x3, Brain, Scale, Layers, Heart, Waves, Droplets, KeyRound, SpellCheck, CircleDot, type LucideIcon } from "lucide-react";
+import { Hash, Palette, Type, Scissors, Grid3x3, Brain, Scale, Layers, Heart, Waves, Droplets, KeyRound, SpellCheck, CircleDot, Dices, Spline, SquareDashed, Contrast, type LucideIcon } from "lucide-react";
 import type { GameType } from "./schemas";
 
 export type Family = "secret" | "duel" | "board";
 export interface GameInfo {
-  id: GameType; name: string; icon: LucideIcon; family: Family; group: "Classic" | "Trust Mode" | "Couples & friends";
+  id: GameType; name: string; icon: LucideIcon; family: Family; group: "Classic" | "Board games" | "Trust Mode" | "Couples & friends";
   blurb: string; bestOf: boolean; coop?: boolean;
 }
 
@@ -18,9 +18,17 @@ export const GAMES: GameInfo[] = [
     blurb: "Lock a word. Green for right spot, yellow for right letter." },
   { id: "hangman", name: "Hangman", icon: SpellCheck, family: "secret", group: "Classic", bestOf: true,
     blurb: "Lock a word or phrase. Letters appear as they're guessed — wrong ones cost a heart." },
-  { id: "connect4", name: "Connect Four", icon: CircleDot, family: "board", group: "Classic", bestOf: true,
+  { id: "ludo", name: "Ludo", icon: Dices, family: "board", group: "Board games", bestOf: false,
+    blurb: "Race your tokens home. Six to leave base, captures send them back. Every roll comes from a sealed seed." },
+  { id: "snakes", name: "Snakes & Ladders", icon: Spline, family: "board", group: "Board games", bestOf: true,
+    blurb: "Climb the ladders, dodge the snakes, land exactly on 100. Dice sealed before the first roll." },
+  { id: "connect4", name: "Connect Four", icon: CircleDot, family: "board", group: "Board games", bestOf: true,
     blurb: "Drop discs, get four in a row. The server applies gravity and checks every line." },
-  { id: "tictactoe", name: "Tic Tac Toe", icon: Grid3x3, family: "board", group: "Classic", bestOf: true,
+  { id: "dots", name: "Dots and Boxes", icon: SquareDashed, family: "board", group: "Board games", bestOf: true,
+    blurb: "Draw lines between dots. Close a box to score it and go again." },
+  { id: "reversi", name: "Reversi", icon: Contrast, family: "board", group: "Board games", bestOf: true,
+    blurb: "Outflank to flip your opponent's discs. Most discs when the board fills wins." },
+  { id: "tictactoe", name: "Tic Tac Toe", icon: Grid3x3, family: "board", group: "Board games", bestOf: true,
     blurb: "Server-checked turns. No sneaky double moves." },
   { id: "memory", name: "Memory Match", icon: Layers, family: "board", group: "Classic", bestOf: false,
     blurb: "One shuffled board, dealt and sealed by the server." },

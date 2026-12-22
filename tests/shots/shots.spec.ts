@@ -8,7 +8,7 @@ test.afterEach(async ({ browser }) => { await Promise.all(browser.contexts().map
 
 async function pair(browser: Browser, game: string, configure?: (d: import("@playwright/test").Locator) => Promise<void>, vp?: typeof MOBILE) {
   const alice = await newPlayer(browser, "Alice", "/dashboard", vp);
-  const noRounds = ["Quick Quiz Battle", "Would You Rather", "Colour Mind Meld", "Number Mind Meld", "Couple Mode", "Memory Match"].includes(game);
+  const noRounds = ["Quick Quiz Battle", "Would You Rather", "Colour Mind Meld", "Number Mind Meld", "Couple Mode", "Memory Match", "Ludo"].includes(game);
   const code = await createRoom(alice, game, noRounds ? null : "Best of 3", configure);
   const token = (await state(alice, code)).json.room.inviteToken as string;
   const bob = await newPlayer(browser, "Bob", `/join/${token}`, vp);
@@ -153,4 +153,39 @@ test("previews + account", async ({ browser }) => {
   await a.getByLabel(/Type DELETE/).fill("DELETE"); await snap(a, "74-account-confirm", false);
   const m = await newPlayer(browser, "Bob", "/dashboard", MOBILE);
   await m.getByRole("button", { name: /Create private room/ }).first().click(); await m.waitForTimeout(600); await snap(m, "75-picker-mobile", false);
+});
+
+test("new board games", async ({ browser }) => {
+  const l = await pair(browser, "Ludo", async (d) => { await d.getByRole("radio", { name: /4 — classic/ }).click(); });
+  await readyBoth(l.alice, l.bob);
+  for (let i = 0; i < 30; i++) {
+    for (const p of [l.alice, l.bob]) {
+      if (await p.getByTestId("roll").isEnabled()) { await p.getByTestId("roll").click(); await p.waitForTimeout(420); break; }
+      const m = p.locator('[data-testid^="token-"]:enabled');
+      if (await m.count()) { await m.first().click(); await p.waitForTimeout(420); break; }
+    }
+  }
+  await l.alice.waitForTimeout(800); await snap(l.alice, "80-ludo"); await done(l.alice, l.bob);
+  const s = await pair(browser, "Snakes & Ladders");
+  await readyBoth(s.alice, s.bob);
+  for (let i = 0; i < 8; i++) { const p = i % 2 ? s.bob : s.alice; await expect(p.getByTestId("roll")).toBeEnabled(); await p.getByTestId("roll").click(); await p.waitForTimeout(500); }
+  await s.alice.waitForTimeout(900); await snap(s.alice, "81-snakes"); await done(s.alice, s.bob);
+  const d = await pair(browser, "Dots and Boxes");
+  await readyBoth(d.alice, d.bob);
+  for (const ln of [0, 4, 20, 21, 7, 25, 13, 30, 9]) {
+    await d.alice.waitForTimeout(350);
+    const p = /Your turn|go again/.test((await d.alice.getByTestId("turn").textContent()) ?? "") ? d.alice : d.bob;
+    await p.getByTestId(`line-${ln}`).click();
+  }
+  await d.bob.waitForTimeout(400); await snap(d.bob, "82-dots"); await done(d.alice, d.bob);
+  const r = await pair(browser, "Reversi");
+  await readyBoth(r.alice, r.bob);
+  for (let i = 0; i < 6; i++) {
+    const p = i % 2 ? r.bob : r.alice;
+    await expect(p.getByTestId("turn")).toContainText("Your turn");
+    await p.locator('[data-testid^="sq-"]:enabled').first().click(); await p.waitForTimeout(350);
+  }
+  await r.alice.waitForTimeout(600); await snap(r.alice, "83-reversi"); await done(r.alice, r.bob);
+  const m = await pair(browser, "Ludo", undefined, MOBILE); await readyBoth(m.alice, m.bob);
+  await m.alice.getByTestId("roll").click(); await m.alice.waitForTimeout(700); await snap(m.alice, "84-ludo-mobile");
 });

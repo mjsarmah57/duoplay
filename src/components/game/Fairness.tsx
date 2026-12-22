@@ -4,6 +4,10 @@ import { BadgeCheck, ShieldAlert, Loader2, ChevronDown } from "lucide-react";
 import type { RoundView } from "@/lib/game/state";
 import { verifyCommitment, canonicalPreimage } from "@/lib/crypto/commitment";
 import { firstSeen } from "./seen";
+import { verifyRolls } from "@/lib/crypto/dice";
+
+export const DICE_GAMES = ["ludo", "snakes"];
+const rollsOf = (round: RoundView) => (round.moves ?? []).filter((m) => m.guess === "roll").map((m) => m.result as { roll: number; dice: number });
 
 export const SERVER_ID = "00000000-0000-0000-0000-000000000000";
 type Status = "checking" | "verified" | "failed" | "none";
@@ -19,7 +23,8 @@ export function sealsOf(round: RoundView, names: Record<string, string>): Seal[]
       hash: l.hash, lockedAt: l.lockedAt, answer: rv?.answer, salt: rv?.salt });
   }
   if (round.server) {
-    out.push({ key: `${round.id}:server`, label: round.board ? "Board layout (server)" : "Answer key (server)", playerId: SERVER_ID,
+    const dice = typeof round.board?.rolls === "number";
+    out.push({ key: `${round.id}:server`, label: dice ? "Dice seed (server)" : round.board ? "Board layout (server)" : "Answer key (server)", playerId: SERVER_ID,
       hash: round.server.hash, lockedAt: round.server.lockedAt, answer: round.server.reveal?.secret, salt: round.server.reveal?.salt });
   }
   return out;
@@ -27,7 +32,8 @@ export function sealsOf(round: RoundView, names: Record<string, string>): Seal[]
 
 /** Recomputes every SHA-256 commitment IN THIS BROWSER with Web Crypto. */
 export function useVerification(round: RoundView, gameType: string) {
-  const [res, setRes] = useState<{ status: Status; detail: Record<string, { ok: boolean; recomputed: string; swapped: boolean }> }>({ status: "checking", detail: {} });
+  const [res, setRes] = useState<{ status: Status; detail: Record<string, { ok: boolean; recomputed: string; swapped: boolean }>;
+    dice?: { ok: boolean; checked: number; bad: number[] } }>({ status: "checking", detail: {} });
   useEffect(() => {
     const seals = sealsOf(round, {});
     const revealed = seals.filter((s) => s.answer != null && s.salt != null);
@@ -38,10 +44,13 @@ export function useVerification(round: RoundView, gameType: string) {
       const seen = firstSeen(s.key);
       const swapped = !!seen && seen.hash !== s.hash;
       return [s.key, { ok: v.valid && !swapped, recomputed: v.recomputed, swapped }] as const;
-    })).then((list) => {
+    })).then(async (list) => {
+      // dice games: every recorded roll must follow from the revealed seed
+      const seed = round.server?.reveal?.secret;
+      const dice = DICE_GAMES.includes(gameType) && seed ? await verifyRolls(seed, rollsOf(round)) : undefined;
       if (!live) return;
       const detail = Object.fromEntries(list);
-      setRes({ status: list.every(([, d]) => d.ok) ? "verified" : "failed", detail });
+      setRes({ status: list.every(([, d]) => d.ok) && (dice?.ok ?? true) ? "verified" : "failed", detail, dice });
     });
     return () => { live = false; };
   }, [round, gameType]);
@@ -95,6 +104,10 @@ export function FairnessCard({ round, gameType, names, title }: { round: RoundVi
                   <dt className="muted">Revealed salt</dt><dd className="hash">{s.salt}</dd>
                   <dt className="muted">Preimage</dt>
                   <dd className="hash whitespace-pre-wrap rounded-lg p-2" style={{ background: "var(--bg)" }}>{canonicalPreimage({ roundId: round.id, playerId: s.playerId, gameType, answer: s.answer, salt: s.salt })}</dd></>}
+                {s.playerId === SERVER_ID && v.dice && <>
+                  <dt className="muted">Dice rolls</dt>
+                  <dd className="font-semibold" style={{ color: v.dice.ok ? "var(--felt)" : "var(--danger)" }} data-testid="dice-check">
+                    {v.dice.ok ? `All ${v.dice.checked} rolls recomputed from the seed — they match` : `Rolls ${v.dice.bad.join(", ")} don't match the seed`}</dd></>}
                 <dt className="muted">Seal you received</dt>
                 <dd>{seen ? (seen.hash === s.hash ? `Matches — received ${new Date(seen.at).toLocaleTimeString()}` : "DIFFERENT from the one now shown") : "Not recorded on this device"}</dd>
               </dl>

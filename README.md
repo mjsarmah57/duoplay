@@ -5,14 +5,15 @@
 Private two-player mini-games with cryptographically sealed answers. This repo covers **all five roadmap phases**:
 
 - the platform: auth, dashboard, rooms, lobby and live sync
-- **14 games** on one server-authoritative anti-cheat engine
+- **18 games** on one server-authoritative anti-cheat engine (including Ludo, Snakes & Ladders, Dots and Boxes and Reversi, with dice derived from a sealed seed)
 - **Trust Mode** and **Couple Mode**
 - social features: chat, emoji reactions, friends, history, leaderboards, daily challenges
 - production hardening
 
 | Group | Games |
 |---|---|
-| Classic | Code Breaker (numbers or colours, exact/partial feedback) · Guess the Number · Guess the Color · Guess the Word · Hangman · Connect Four · Tic Tac Toe · Memory Match |
+| Classic | Code Breaker (numbers or colours, exact/partial feedback) · Guess the Number · Guess the Color · Guess the Word · Hangman · Memory Match |
+| Board games | Ludo · Snakes & Ladders · Connect Four · Dots and Boxes · Reversi · Tic Tac Toe |
 | Trust Mode (both commit, simultaneous reveal) | Rock Paper Scissors · Quick Quiz Battle · Number Mind Meld · Colour Mind Meld |
 | Couples & friends | Would You Rather · Couple Mode (packs: how well do you know me, who's more likely, this or that, relationship trivia, today's couple questions, your own private questions) |
 
@@ -73,6 +74,26 @@ Per game, the suite checks rules and anti-cheat properties:
 - **Code Breaker** (Mastermind / Bulls & Cows): the setter seals a 3–6 symbol code made of numbers 0–9 or 6/8 colours, with repeats on or off. After each guess the database returns **● exact** (right symbol, right position) and **○ partial** (right symbol, wrong position), computed with correct duplicate handling. The code never leaves Postgres until the round ends.
 - **Hangman:** the setter seals a word or phrase. Only revealed letters are published (as a mask). Wrong letters and wrong solves cost hearts; correct letters are free.
 - **Connect Four:** a 7×6 board where the server applies gravity, rejects full columns and out-of-turn moves, and detects horizontal, vertical and diagonal fours. Each turn has a timer.
+
+## Ludo, Snakes & Ladders, Dots and Boxes, Reversi
+
+Migration `0009` adds four board games. Rules live in the database (`private.board_move`).
+
+- **Ludo** (2 players, red vs gold, 2 or 4 tokens): 6 to leave base; a 6, a capture or reaching home rolls again;
+  three 6s in a row lose the turn; star and start squares are safe; exact count to finish. An idle player's move is
+  played for them when the timer runs out.
+- **Snakes & Ladders**: classic board; exact roll to land on 100, overshooting stays put.
+- **Dots and Boxes** (3×3 to 5×5): closing a box scores it and keeps the turn.
+- **Reversi**: standard flips; a player with no move is skipped; the game ends when neither can move.
+
+**Fair dice.** At round start the server seals a secret 256-bit seed (`server_commitment`, same scheme as every other
+seal). Roll *n* is derived from the seed alone: for i = 0, 1, 2…, take the first byte *b* of
+SHA-256(`"<seed>:<n>:<i>"`); the first *b* < 252 gives *b* mod 6 + 1. Nobody, the server included, can change a roll
+after the seal. When the round ends the seed is revealed and each browser recomputes every roll
+(`src/lib/crypto/dice.ts`), shown in the fairness panel.
+
+Tests: `tests/integration/games4.test.ts` (15 rule tests, controlling dice by choosing which sealed roll comes next),
+`tests/e2e/games-v4.spec.ts` (two-browser play for all four).
 
 ## Game families
 

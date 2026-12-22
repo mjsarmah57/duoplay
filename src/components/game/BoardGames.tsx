@@ -223,3 +223,154 @@ export function ConnectFour({ state, round, refresh, names }: Props) {
     </Panel>
   );
 }
+
+// ---------------------------------------------------------------------
+// Dots and Boxes — pen on graph paper
+// ---------------------------------------------------------------------
+const INK: Record<string, string> = { R: "#c8302a", Y: "#b7790b" };
+
+export function DotsBoxes({ state, round, refresh, names }: Props) {
+  const { send, busy } = useMove(round, refresh);
+  const b = round.board!;
+  const me = state.me.id;
+  const myColor = b.R === me ? "R" : "Y";
+  const mine = round.turnUserId === me && busy === null;
+  const n: number = b.size, H = (n + 1) * n;
+  const lines = b.lines as (string | null)[];
+  const boxes = b.boxes as (string | null)[];
+  const last = b.last as { line: number; boxes: number; color: string } | null;
+  const seg = (i: number): [number, number, number, number] => i < H
+    ? [i % n, Math.floor(i / n), i % n + 1, Math.floor(i / n)]
+    : [(i - H) % (n + 1), Math.floor((i - H) / (n + 1)), (i - H) % (n + 1), Math.floor((i - H) / (n + 1)) + 1];
+  const who = (c: string) => (b[c] === me ? "You" : names[b[c]] ?? "They");
+  const pad = 0.45;
+  return (
+    <Panel className="mx-auto max-w-xl">
+      <div className="flex items-center justify-between gap-3">
+        {(["R", "Y"] as const).map((c) => (
+          <span key={c} className={`flex items-center gap-2 text-sm font-semibold ${c === "Y" ? "flex-row-reverse" : ""}`}>
+            <span className="display-wide grid h-10 min-w-[2.5rem] place-items-center rounded-lg px-2 text-2xl font-bold tabular-nums text-white"
+              style={{ background: c === "R" ? "var(--p1)" : "var(--p2)", color: c === "R" ? "#fff" : "var(--p2-ink)", boxShadow: `0 3px 0 ${c === "R" ? "var(--p1-edge)" : "var(--p2-edge)"}` }}>{b.scores[c]}</span>
+            {who(c)}
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 text-center font-semibold" aria-live="polite" data-testid="turn">
+        {round.turnUserId === me ? (last && last.color === myColor && last.boxes ? "Box closed — go again" : "Your turn — draw a line") : `${names[round.turnUserId!]} is drawing…`}
+      </p>
+      <div className="mx-auto mt-4 max-w-md -rotate-[0.6deg] rounded-sm p-2" style={{
+        background: "linear-gradient(#fdfcf7,#f7f3e8)", boxShadow: "0 1px 0 rgba(0,0,0,.08), 0 14px 22px -12px rgba(0,0,0,.55)" }}>
+        <svg viewBox={`${-pad} ${-pad} ${n + pad * 2} ${n + pad * 2}`} className="block w-full" role="grid" aria-label="Dots and boxes">
+          <defs>
+            <pattern id="graph" width={1 / 4} height={1 / 4} patternUnits="userSpaceOnUse" x={-pad} y={-pad}>
+              <path d={`M${1 / 4} 0V${1 / 4}M0 ${1 / 4}H${1 / 4}`} stroke="#7aa7d6" strokeOpacity=".28" strokeWidth=".012" />
+            </pattern>
+          </defs>
+          <rect x={-pad} y={-pad} width={n + pad * 2} height={n + pad * 2} fill="url(#graph)" />
+          {boxes.map((c, i) => c && (
+            <motion.g key={`b${i}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <rect x={i % n + 0.06} y={Math.floor(i / n) + 0.06} width=".88" height=".88" fill={INK[c]} fillOpacity=".16" />
+              <text x={i % n + 0.5} y={Math.floor(i / n) + 0.63} textAnchor="middle" fontSize=".42" fontFamily="var(--font-chalk)" fontWeight="700" fill={INK[c]}>
+                {(state.players.find((x) => x.id === b[c])?.nickname ?? "?").slice(0, 1).toUpperCase()}</text>
+            </motion.g>
+          ))}
+          {lines.map((c, i) => {
+            const [x1, y1, x2, y2] = seg(i);
+            if (c) return (
+              <motion.line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK[c]} strokeWidth={last?.line === i ? 0.1 : 0.08} strokeLinecap="round"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.25 }} data-testid={`line-${i}`} data-owner={c} />
+            );
+            return (
+              <g key={i} className={mine ? "group cursor-pointer" : ""} role="button" tabIndex={mine ? 0 : -1} aria-label={`Line ${i + 1}`} data-testid={`line-${i}`}
+                onClick={() => mine && send(i)} onKeyDown={(e) => { if (mine && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); send(i); } }}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth=".34" />
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#8a7a66" strokeOpacity=".22" strokeWidth=".025" strokeDasharray=".06 .08" />
+                {mine && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK[myColor]} strokeWidth=".08" strokeLinecap="round" className="opacity-0 transition group-hover:opacity-40 group-focus:opacity-60" />}
+              </g>
+            );
+          })}
+          {Array.from({ length: (n + 1) * (n + 1) }, (_, i) => (
+            <circle key={`d${i}`} cx={i % (n + 1)} cy={Math.floor(i / (n + 1))} r=".07" fill="#2a1d13" />
+          ))}
+        </svg>
+      </div>
+      <p className="muted mt-3 text-center text-xs">Close a box to score it and draw again. Most boxes wins.</p>
+    </Panel>
+  );
+}
+
+// ---------------------------------------------------------------------
+// Reversi — two-sided discs on green felt
+// ---------------------------------------------------------------------
+const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+/** Same rule as the database (private.reversi_flips) — used only to show hints. */
+export function reversiFlips(cells: (string | null)[], idx: number, color: string) {
+  if (cells[idx]) return [];
+  const out: number[] = [];
+  for (const [dr, dc] of DIRS) {
+    const line: number[] = [];
+    let r = Math.floor(idx / 8) + dr, c = (idx % 8) + dc;
+    while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+      const v = cells[r * 8 + c];
+      if (!v) break;
+      if (v === color) { out.push(...line); break; }
+      line.push(r * 8 + c); r += dr; c += dc;
+    }
+  }
+  return out;
+}
+
+function Disc({ color, flip }: { color: string; flip: boolean }) {
+  const face = (c: string) => discFace(c === "R" ? PIECE.red : PIECE.gold);
+  return (
+    <motion.span className="relative block h-[82%] w-[82%]" style={{ transformStyle: "preserve-3d" }}
+      initial={flip ? { rotateY: 180 } : false} animate={{ rotateY: 0 }} transition={{ duration: 0.45 }}>
+      <span className="absolute inset-0 rounded-full" style={{ background: face(color), backfaceVisibility: "hidden", boxShadow: "0 3px 4px rgba(0,0,0,.5)" }} />
+      <span className="absolute inset-0 rounded-full" style={{ background: face(color === "R" ? "Y" : "R"), backfaceVisibility: "hidden", transform: "rotateY(180deg)" }} />
+    </motion.span>
+  );
+}
+
+export function Reversi({ state, round, refresh, names }: Props) {
+  const { send, busy } = useMove(round, refresh);
+  const b = round.board!;
+  const me = state.me.id;
+  const myColor = b.R === me ? "R" : "Y";
+  const mine = round.turnUserId === me && busy === null;
+  const cells = b.cells as (string | null)[];
+  const flipped = new Set<number>((b.last?.flips as number[]) ?? []);
+  const legal = mine ? new Set(cells.map((_, i) => i).filter((i) => reversiFlips(cells, i, myColor).length > 0)) : new Set<number>();
+  const who = (c: string) => (b[c] === me ? "You" : names[b[c]] ?? "They");
+  return (
+    <Panel className="mx-auto max-w-xl">
+      <div className="flex items-center justify-between gap-3">
+        {(["R", "Y"] as const).map((c) => (
+          <span key={c} className={`flex items-center gap-2 text-sm font-semibold ${c === "Y" ? "flex-row-reverse" : ""}`}>
+            <span className="h-7 w-7 rounded-full" style={{ background: discFace(c === "R" ? PIECE.red : PIECE.gold), boxShadow: "0 2px 3px rgba(0,0,0,.4)" }} />
+            <span className="display-wide text-2xl font-bold tabular-nums">{b.counts[c]}</span>{who(c)}
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 text-center font-semibold" aria-live="polite" data-testid="turn">
+        {round.turnUserId === me ? (b.last?.pass && b.last.color === myColor ? "They had no move — your turn again" : "Your turn — place a disc") : `${names[round.turnUserId!]} is thinking…`}
+      </p>
+      <div className="mx-auto mt-4 max-w-[28rem] rounded-[16px] p-3" style={{
+        background: "linear-gradient(180deg,#4a3324,#2f2017)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), 0 6px 0 #1a110b, 0 18px 28px -12px rgba(0,0,0,.6)" }}>
+        <div className="grid aspect-square grid-cols-8 overflow-hidden rounded-md" role="grid" aria-label="Reversi board"
+          style={{ background: "radial-gradient(120% 90% at 40% 30%, #2f9a5f, #1e6e43)", boxShadow: "inset 0 2px 8px rgba(0,0,0,.5)" }}>
+          {cells.map((c, i) => (
+            <button key={i} type="button" role="gridcell" disabled={!legal.has(i)} onClick={() => send(i)} data-testid={`sq-${i}`}
+              aria-label={`Square ${String.fromCharCode(97 + (i % 8))}${Math.floor(i / 8) + 1}: ${c ? (c === "R" ? "red" : "gold") : legal.has(i) ? "you can play here" : "empty"}`}
+              className="focus-ring group grid place-items-center disabled:cursor-default"
+              style={{ boxShadow: "inset -1px -1px 0 rgba(0,0,0,.28), inset 1px 1px 0 rgba(255,255,255,.06)" }}>
+              {c ? <Disc key={`${i}${c}`} color={c} flip={flipped.has(i)} />
+                : legal.has(i) && <span className="h-[26%] w-[26%] rounded-full bg-black/25 transition group-hover:scale-[2.4] group-hover:opacity-60"
+                    style={{ background: myColor === "R" ? PIECE.red : PIECE.gold, opacity: 0.45 }} />}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="muted mt-3 text-center text-xs">Trap your opponent's discs between yours to flip them. No move? Your turn is skipped.</p>
+    </Panel>
+  );
+}

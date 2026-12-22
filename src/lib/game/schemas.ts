@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const AVATARS = ["nova", "blaze", "orbit", "pixel", "lumen", "echo", "drift", "spark"] as const;
-export const GAME_TYPES = ["number", "color", "word", "rps", "tictactoe", "quiz", "wyr", "memory", "sync_number", "sync_color", "couple", "codebreaker", "hangman", "connect4"] as const;
+export const GAME_TYPES = ["number", "color", "word", "rps", "tictactoe", "quiz", "wyr", "memory", "sync_number", "sync_color", "couple", "codebreaker", "hangman", "connect4", "ludo", "snakes", "dots", "reversi"] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 export const nickname = z.string().trim().min(2).max(20).regex(/^[A-Za-z0-9 _.\-]+$/, "Letters, numbers, spaces, _ . - only");
@@ -29,6 +29,8 @@ export const RoomSettings = z.object({
   colors: z.union([z.literal(6), z.literal(8)]).optional(),
   repeats: z.boolean().optional(),
   lives: z.number().int().min(4).max(12).optional(),
+  tokens: z.union([z.literal(2), z.literal(4)]).optional(),
+  size: z.number().int().min(3).max(5).optional(),
 }).strict();
 export type RoomSettingsInput = z.infer<typeof RoomSettings>;
 
@@ -57,7 +59,8 @@ export const UuidParam = z.string().uuid();
 export const ReactBody = z.object({ emoji: z.enum(["👏", "😂", "😮", "🔥", "❤️", "😭", "🤔", "😈"]) }).strict();
 
 export const AnswerBody = z.object({ answer: z.string().trim().min(1).max(16) }).strict();
-export const MoveBody = z.object({ cell: z.number().int().min(0).max(19), clientMoveId: z.string().uuid() }).strict();
+/** cell: a square, column, line or token; -1 means "roll the die" (Ludo, Snakes & Ladders). */
+export const MoveBody = z.object({ cell: z.number().int().min(-1).max(63), clientMoveId: z.string().uuid() }).strict();
 export const ChatBody = z.object({ body: z.string().trim().min(1).max(300) }).strict();
 export const FriendBody = z.object({ userId: z.string().uuid() }).strict();
 export const FriendRespondBody = z.object({ userId: z.string().uuid(), accept: z.boolean() }).strict();

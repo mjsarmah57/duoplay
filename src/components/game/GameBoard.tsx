@@ -12,7 +12,8 @@ import { Bulb, glossy } from "./materials";
 import { ColorPicker, hexToRgb } from "./ColorPicker";
 import { rememberSeals } from "./seen";
 import { DuelBoard } from "./DuelBoard";
-import { TicTacToe, Memory, ConnectFour } from "./BoardGames";
+import { TicTacToe, Memory, ConnectFour, DotsBoxes, Reversi } from "./BoardGames";
+import { Ludo, SnakesLadders } from "./DiceGames";
 import { CodeBreakerSetter, CodeBreakerGuesser, HangmanSetter, HangmanBoard } from "./SecretGames";
 
 type Props = { state: RoomState; round: RoundView; refresh: () => Promise<void>; names: Record<string, string> };
@@ -25,6 +26,10 @@ export function GameBoard({ state, round, refresh, names }: Props) {
   if (gt === "tictactoe") return <TicTacToe state={state} round={round} refresh={refresh} names={names} />;
   if (gt === "memory") return <Memory state={state} round={round} refresh={refresh} names={names} />;
   if (gt === "connect4") return <ConnectFour state={state} round={round} refresh={refresh} names={names} />;
+  if (gt === "ludo") return <Ludo state={state} round={round} refresh={refresh} names={names} />;
+  if (gt === "snakes") return <SnakesLadders state={state} round={round} refresh={refresh} names={names} />;
+  if (gt === "dots") return <DotsBoxes state={state} round={round} refresh={refresh} names={names} />;
+  if (gt === "reversi") return <Reversi state={state} round={round} refresh={refresh} names={names} />;
   if (gt === "codebreaker" || gt === "hangman") {
     const settings = state.session!.settings as Record<string, any>;
     const opp = names[round.myRole === "setter" ? round.guesserId : round.setterId];

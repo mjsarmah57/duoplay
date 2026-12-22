@@ -32,6 +32,18 @@ export function describeRound(r: RoundView, gameType: string, names: Record<stri
         text: r.outcome === "solved" ? `${nm(r.guesserId)} solved it with ${r.maxAttempts - r.attemptsUsed} ${r.maxAttempts - r.attemptsUsed === 1 ? "heart" : "hearts"} left`
           : r.outcome === "setter_timeout" ? `${nm(r.setterId)} didn't lock in time` : `${nm(r.setterId)}'s word survived`,
       };
+    case "ludo":
+      return { text: r.winnerId ? `${wins(r.winnerId)} — every token home` : "No winner" };
+    case "snakes":
+      return { text: r.winnerId ? `${wins(r.winnerId)} — first to 100` : "No winner" };
+    case "dots": {
+      const bx = res.boxes ?? {};
+      return { text: `${r.winnerId ? wins(r.winnerId) : "Draw"}${bx.R != null ? `, ${bx.R}–${bx.Y} boxes` : r.outcome === "turn_timeout" ? " on time" : ""}` };
+    }
+    case "reversi": {
+      const d = res.discs ?? {};
+      return { text: `${r.winnerId ? wins(r.winnerId) : "Draw"}${d.R != null ? `, ${Math.max(d.R, d.Y)}–${Math.min(d.R, d.Y)} discs` : r.outcome === "turn_timeout" ? " on time" : ""}` };
+    }
     case "connect4":
       return { text: r.winnerId ? `${nm(r.winnerId)} connected four${r.outcome === "turn_timeout" ? " (on time)" : ""}` : "Board full — draw" };
     case "number": case "color": case "word":
