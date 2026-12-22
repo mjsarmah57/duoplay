@@ -19,8 +19,8 @@ export function InviteJoin({ token }: { token: string }) {
   return (
     <Panel className="text-center">
       {err ? (<><h1 className="display text-2xl font-bold">Can't join this room</h1><p className="muted mt-2">{err}</p>
-        <Link href="/dashboard" className="mt-6 inline-block font-semibold text-[var(--brand)]">Go to your dashboard</Link></>)
-        : (<><Loader2 className="mx-auto animate-spin text-[var(--brand)]" size={32} /><p className="mt-4 font-semibold">Joining the room…</p></>)}
+        <Link href="/dashboard" className="mt-6 inline-block font-semibold text-[var(--link)]">Go to your dashboard</Link></>)
+        : (<><Loader2 className="mx-auto animate-spin text-[var(--link)]" size={32} /><p className="mt-4 font-semibold">Joining the room…</p></>)}
     </Panel>
   );
 }

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
   appleWebApp: { capable: true, title: "DuoPlay", statusBarStyle: "black-translucent" },
 };
-export const viewport: Viewport = { themeColor: "#101124", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#20160f", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const themeScript = `try{var t=localStorage.getItem('dp-theme');if(t!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}`;
 

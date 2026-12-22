@@ -22,13 +22,13 @@ export function RoomView({ code }: { code: string }) {
       <Panel className="mx-auto mt-10 max-w-md text-center">
         <h1 className="display text-2xl font-bold">{error.code === "NOT_A_MEMBER" ? "You're not in this room" : "Can't open this room"}</h1>
         <p className="muted mt-2">{error.code === "NOT_A_MEMBER" ? "Ask for the invite link, or join with the room code." : error.message}</p>
-        <div className="mt-6 flex justify-center gap-4 font-semibold text-[var(--brand)]">
+        <div className="mt-6 flex justify-center gap-4 font-semibold text-[var(--link)]">
           <Link href={`/join?code=${code}`}>Join with code</Link><Link href="/dashboard">Dashboard</Link>
         </div>
       </Panel>
     );
   }
-  if (!state) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="animate-spin text-[var(--brand)]" size={34} aria-label="Loading room" /></div>;
+  if (!state) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="animate-spin text-[var(--link)]" size={34} aria-label="Loading room" /></div>;
 
   const s = state.session;
   const showResults = s && s.status !== "active" && dismissed !== s.id && state.room.status !== "playing";
@@ -46,7 +46,7 @@ export function RoomView({ code }: { code: string }) {
   return (
     <>
       {!online && (
-        <div className="mx-auto mb-4 flex max-w-3xl items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium" style={{ background: "var(--surface-2)", color: "var(--p2)" }} role="status">
+        <div className="mx-auto mb-4 flex max-w-3xl items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium" style={{ color: "var(--danger)" }} role="status">
           <WifiOff size={16} />Connection lost. Reconnecting… your game is safe on the server.
         </div>
       )}

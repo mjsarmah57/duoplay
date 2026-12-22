@@ -36,10 +36,9 @@ export function RoomConfigForm({ value, onChange, disabled, compact }: { value: 
               {GAMES.filter((g) => g.group === group).map((g) => (
                 <button key={g.id} type="button" disabled={disabled} aria-pressed={value.gameType === g.id}
                   onClick={() => onChange({ gameType: g.id, bestOf: g.bestOf ? value.bestOf : 1, settings: {} })}
-                  className={clsx("focus-ring flex items-center gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left text-sm font-semibold transition disabled:opacity-60",
-                    value.gameType === g.id ? "border-[var(--brand)]" : "border-transparent hover:border-[var(--line)]")}
-                  style={{ background: "var(--surface-2)" }}>
-                  <g.icon size={18} className="shrink-0 text-[var(--brand)]" />{g.name}
+                  className={clsx("focus-ring flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold disabled:opacity-60",
+                    value.gameType === g.id ? "btn-toy" : "btn-tray")}>
+                  <g.icon size={18} className={clsx("shrink-0", value.gameType === g.id ? "text-white" : "text-[var(--link)]")} />{g.name}
                 </button>
               ))}
             </div>
@@ -98,7 +97,7 @@ export function RoomConfigForm({ value, onChange, disabled, compact }: { value: 
             <NumField k="attempts" label="Tries" def={10} s={s} set={set} disabled={disabled} min={1} max={20} />
             <NumField k="time_limit_sec" label="Seconds" def={300} s={s} set={set} disabled={disabled} />
           </div>
-          <p className="muted text-xs">Each guess shows ● for the right symbol in the exact position and ○ for the right symbol in the wrong position.</p>
+          <p className="muted text-xs">After each guess, a red pin means right symbol in the right hole; a white pin means right symbol, wrong hole.</p>
         </div>
       )}
       {value.gameType === "hangman" && (

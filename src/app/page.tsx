@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Lock, ShieldCheck, Eye, Timer, RotateCcw, Heart, Handshake } from "lucide-react";
+import { Lock, Eye, Timer, RotateCcw } from "lucide-react";
 import { GAMES } from "@/lib/game/catalog";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/Toggles";
+import { WaxSeal } from "@/components/game/materials";
+import { PIECE, discFace, hole, plastic } from "@/components/game/material-styles";
 
 const steps = [
   { t: "Create a private room", d: "Pick a game and best of 1, 3 or 5. You get a six-letter code and a link." },
@@ -11,41 +13,43 @@ const steps = [
   { t: "Play, then verify", d: "When the round ends, both browsers recompute the seal themselves and show Verified." },
 ];
 
-const sample = [
-  { q: "We play a best-of-5 every night before bed — 3,000 km apart and it still feels like the same couch.", who: "Ananya & Rohan", where: "Delhi · Toronto" },
-  { q: "My brother used to 'change his number'. Not any more.", who: "Kabir", where: "Guwahati" },
-  { q: "The colour game is ridiculous and we can't stop.", who: "Maya & Jo", where: "London · Lisbon" },
-];
-
-function SealDemo() {
+/** Hero still life: a Connect Four board mid-game with a sealed envelope leaning on it. */
+function TableScene() {
+  const R = PIECE.red, Y = PIECE.gold;
+  const cells: (string | null)[] = Array(42).fill(null);
+  ([[5, 3, R], [5, 2, Y], [5, 4, R], [4, 3, Y], [5, 1, R], [4, 2, R], [3, 3, Y], [4, 4, Y], [5, 5, R], [3, 2, Y], [4, 5, R]] as [number, number, string][])
+    .forEach(([r, c, v]) => { cells[r * 7 + c] = v; });
   return (
-    <div className="relative mx-auto w-full max-w-md">
-      <div className="seal rounded-[2rem] p-6 shadow-2xl shadow-violet-900/30">
-        <div className="flex items-center justify-between text-sm">
-          <span className="flex items-center gap-2 font-semibold" style={{ color: "var(--p1)" }}><span className="h-2.5 w-2.5 rounded-full bg-current" />Asha locked a number</span>
-          <span className="muted">Round 2 of 3</span>
-        </div>
-        <div className="my-6 flex items-center gap-4">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[var(--brand)] text-white"><Lock size={30} /></div>
-          <div className="min-w-0">
-            <p className="display text-2xl font-bold">Sealed at 21:04:17</p>
-            <p className="hash muted mt-1">3f9a1c07e2b84d6a0e51c9f2d7ab64e08c13f5a9e7d20b4c61f8a3e95d0c7b12</p>
-          </div>
-        </div>
-        <div className="space-y-2">
-          {[["50", "Too high", "var(--p2)"], ["25", "Too low", "var(--p1)"], ["37", "Too high", "var(--p2)"]].map(([g, h, c]) => (
-            <div key={g} className="flex items-center justify-between rounded-xl px-4 py-2.5" style={{ background: "var(--surface-2)" }}>
-              <span className="display text-xl font-bold">{g}</span><span className="text-sm font-semibold" style={{ color: c }}>{h}</span>
-            </div>
+    <div className="relative mx-auto w-full max-w-[30rem] pb-20 pt-8" aria-hidden>
+      <div className="relative mx-auto w-[88%] -rotate-2 pb-5">
+        <div className="grid grid-cols-7 gap-1.5 rounded-[18px] p-2.5" style={plastic("#2e56d6")}>
+          {cells.map((v, i) => (
+            <span key={i} className="relative aspect-square rounded-full" style={hole}>
+              {v && <span className="absolute inset-[3%] rounded-full" style={{ background: discFace(v) }} />}
+            </span>
           ))}
-          <div className="flex items-center justify-between rounded-xl border-2 border-dashed px-4 py-2.5" style={{ borderColor: "var(--p2)" }}>
-            <span className="muted">Rahul is guessing…</span><span className="text-sm font-semibold muted">4 attempts left</span>
+        </div>
+        <span className="absolute bottom-0 left-0 h-6 w-9 rounded-b-lg" style={plastic("#2549bd")} />
+        <span className="absolute bottom-0 right-0 h-6 w-9 rounded-b-lg" style={plastic("#2549bd")} />
+        {/* a gold disc in hand, about to drop */}
+        <span className="absolute -top-12 left-[57%] h-11 w-11 rounded-full sm:h-12 sm:w-12" style={{ background: discFace(Y), boxShadow: "0 10px 14px -4px rgba(0,0,0,.5)" }} />
+      </div>
+      {/* the sealed envelope */}
+      <div className="seal surface absolute bottom-0 -left-1 w-[68%] rotate-[4deg] rounded-xl px-4 py-4 sm:-left-6">
+        <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 0 L50 50 L100 0" fill="none" stroke="var(--line)" strokeWidth=".7" vectorEffect="non-scaling-stroke" /></svg>
+        <div className="relative flex items-center gap-3">
+          <WaxSeal size={52} />
+          <div className="min-w-0">
+            <p className="display text-base font-semibold leading-tight">Asha sealed her secret</p>
+            <p className="hash muted mt-0.5 truncate">3f9a1c07e2b84d6a0e51c9f2d7ab…</p>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
+const GROUP_TOKEN: Record<string, string> = { Classic: "#2e56d6", "Trust Mode": PIECE.gold, "Couples & friends": PIECE.red };
 
 export default function Landing() {
   return (
@@ -56,42 +60,42 @@ export default function Landing() {
           <a href="#games" className="focus-ring muted hidden rounded-lg px-3 py-2 hover:text-[var(--text)] sm:block">Games</a>
           <a href="#fair-play" className="focus-ring muted hidden rounded-lg px-3 py-2 hover:text-[var(--text)] sm:block">Fair play</a>
           <ThemeToggle />
-          <Link href="/signin" className="focus-ring ml-1 rounded-xl px-4 py-2 font-semibold surface hover:border-[var(--brand)]">Sign in</Link>
+          <Link href="/signin" className="focus-ring btn-tray ml-1 rounded-xl px-4 py-2 font-semibold">Sign in</Link>
         </nav>
       </header>
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-24">
         <div>
-          <h1 className="display-wide text-[2.8rem] font-extrabold leading-[0.95] sm:text-7xl">
-            <span style={{ color: "var(--p1)" }}>Two players.</span><br />One connection.<br /><span style={{ color: "var(--p2)" }}>Zero cheating.</span>
+          <h1 className="display-wide text-[3rem] font-semibold leading-[0.95] sm:text-7xl">
+            Two players.<br />One connection.<br />Zero cheating.
           </h1>
           <p className="muted mt-6 max-w-[34rem] text-lg leading-relaxed">
             Private mini-games for long-distance couples, faraway friends and family group calls. Every secret answer is sealed the moment it's locked — nobody, not even the person who picked it, can change it.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="focus-ring inline-flex h-14 items-center rounded-2xl bg-[var(--brand)] px-7 text-lg font-semibold text-white hover:brightness-110">Play now</Link>
-            <Link href="/dashboard?create=1" className="focus-ring surface inline-flex h-14 items-center rounded-2xl px-6 text-lg font-semibold hover:border-[var(--brand)]">Create room</Link>
-            <Link href="/join" className="focus-ring surface inline-flex h-14 items-center rounded-2xl px-6 text-lg font-semibold hover:border-[var(--brand)]">Join with a code</Link>
+            <Link href="/dashboard" className="focus-ring btn-toy inline-flex h-14 items-center rounded-2xl px-7 text-lg font-bold">Play now</Link>
+            <Link href="/dashboard?create=1" className="focus-ring btn-tray inline-flex h-14 items-center rounded-2xl px-6 text-lg font-bold">Create room</Link>
+            <Link href="/join" className="focus-ring btn-tray inline-flex h-14 items-center rounded-2xl px-6 text-lg font-bold">Join with a code</Link>
           </div>
           <p className="muted mt-5 text-sm">Free. No download. Install it as an app from your browser. Guests can play in ten seconds.</p>
         </div>
-        <SealDemo />
+        <TableScene />
       </section>
 
       <section id="games" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="display-wide text-4xl font-bold sm:text-5xl">Fourteen games, one fair engine</h2>
+        <h2 className="display-wide text-4xl font-semibold sm:text-5xl">Fourteen games, one fair engine</h2>
         <p className="muted mt-3 max-w-xl text-lg">Every one runs on the server — turns, timers, answers and scores — so nobody can bend the rules from their browser.</p>
         {(["Classic", "Trust Mode", "Couples & friends"] as const).map((group) => (
           <div key={group} className="mt-10">
-            <h3 className="flex items-center gap-2 text-xl font-bold">
-              {group === "Trust Mode" ? <Handshake size={22} className="text-[var(--brand)]" /> : group === "Couples & friends" ? <Heart size={22} className="text-[var(--p2)]" /> : null}{group}
+            <h3 className="display flex items-center gap-2.5 text-2xl font-semibold">
+              <span className="h-5 w-5 rounded-full" style={{ background: discFace(GROUP_TOKEN[group]) }} />{group}
             </h3>
             {group === "Trust Mode" && <p className="muted mt-1 max-w-2xl">Both of you lock an answer at the same time. Each answer gets its own seal, and both are revealed together.</p>}
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {GAMES.filter((g) => g.group === group).map((g) => (
-                <Link key={g.id} href="/dashboard?create=1" className={`focus-ring group rounded-3xl p-6 transition hover:-translate-y-0.5 ${g.id === "couple" ? "seal" : "surface hover:border-[var(--brand)]"}`}>
-                  <g.icon size={28} className={g.id === "couple" ? "text-[var(--p2)]" : "text-[var(--brand)]"} />
-                  <h4 className="display mt-4 text-2xl font-bold">{g.name}</h4>
+                <Link key={g.id} href="/dashboard?create=1" className="focus-ring btn-tray group rounded-2xl p-6 hover:-translate-y-0.5">
+                  <span className="grid h-12 w-12 place-items-center rounded-full" style={{ background: discFace(GROUP_TOKEN[group]), color: group === "Trust Mode" ? "#3a2706" : "#fff" }}><g.icon size={22} /></span>
+                  <h4 className="display mt-4 text-2xl font-semibold">{g.name}</h4>
                   <p className="muted mt-1.5">{g.blurb}</p>
                 </Link>
               ))}
@@ -101,12 +105,12 @@ export default function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="display-wide text-4xl font-bold sm:text-5xl">How it works</h2>
+        <h2 className="display-wide text-4xl font-semibold sm:text-5xl">How it works</h2>
         <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.t}>
-              <span className="display-wide text-5xl font-extrabold text-[var(--brand)]">{i + 1}</span>
-              <h3 className="mt-3 text-xl font-bold">{s.t}</h3>
+              <span className="display-wide grid h-14 w-14 place-items-center rounded-full text-2xl font-bold" style={{ background: discFace(["#2e56d6", PIECE.red, PIECE.gold, "#2f8f5c"][i]), color: i === 2 ? "#3a2706" : "#fff" }}>{i + 1}</span>
+              <h3 className="display mt-4 text-xl font-semibold">{s.t}</h3>
               <p className="muted mt-2 leading-relaxed">{s.d}</p>
             </li>
           ))}
@@ -114,9 +118,9 @@ export default function Landing() {
       </section>
 
       <section id="fair-play" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="seal rounded-[2rem] p-7 sm:p-12">
-          <ShieldCheck size={40} className="text-[var(--brand)]" />
-          <h2 className="display-wide mt-5 max-w-2xl text-4xl font-bold sm:text-5xl">Your partner can't change their answer. Neither can you.</h2>
+        <div className="seal surface rounded-[2rem] p-7 sm:p-12">
+          <WaxSeal size={72} />
+          <h2 className="display-wide mt-5 max-w-2xl text-4xl font-semibold sm:text-5xl">Your partner can't change their answer. Neither can you.</h2>
           <div className="mt-10 grid gap-8 md:grid-cols-2">
             {[
               [Lock, "Sealed before you guess", "Locking an answer creates a SHA-256 commitment of the answer plus a random salt. You receive that seal before your first guess."],
@@ -127,8 +131,8 @@ export default function Landing() {
               const I = Icon as typeof Lock;
               return (
                 <div key={t as string} className="flex gap-4">
-                  <I size={24} className="mt-1 shrink-0 text-[var(--brand)]" />
-                  <div><h3 className="text-lg font-bold">{t as string}</h3><p className="muted mt-1 leading-relaxed">{d as string}</p></div>
+                  <I size={24} className="mt-1 shrink-0 text-[var(--p1)]" />
+                  <div><h3 className="display text-lg font-semibold">{t as string}</h3><p className="muted mt-1 leading-relaxed">{d as string}</p></div>
                 </div>
               );
             })}
@@ -136,21 +140,6 @@ export default function Landing() {
           <p className="muted mt-10 max-w-3xl border-t border-[var(--line)] pt-6 text-sm leading-relaxed">
             What a seal proves: the answer revealed at the end is exactly the one locked at the start. What it doesn't prove: that the answer was a good one to pick. That's between you two.
           </p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="display-wide text-4xl font-bold sm:text-5xl">Played across time zones</h2>
-          <span className="rounded-full border border-dashed border-[var(--line)] px-3 py-1 text-xs font-semibold muted">Sample testimonials, placeholder content</span>
-        </div>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {sample.map((s) => (
-            <figure key={s.who} className="surface rounded-3xl p-6">
-              <blockquote className="text-lg leading-relaxed">“{s.q}”</blockquote>
-              <figcaption className="muted mt-5 text-sm"><span className="font-semibold text-[var(--text)]">{s.who}</span><br />{s.where}</figcaption>
-            </figure>
-          ))}
         </div>
       </section>
 

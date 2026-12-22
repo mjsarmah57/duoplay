@@ -8,6 +8,7 @@ import { play } from "@/lib/client/fx";
 import { useToast } from "../Providers";
 import { Button, Panel } from "../ui";
 import { Seal } from "./Seal";
+import { Bulb, glossy } from "./materials";
 import { ColorPicker, hexToRgb } from "./ColorPicker";
 import { rememberSeals } from "./seen";
 import { DuelBoard } from "./DuelBoard";
@@ -52,11 +53,11 @@ export function GameBoard({ state, round, refresh, names }: Props) {
         {round.commitment && <Seal hash={round.commitment.hash} lockedAt={round.commitment.lockedAt} who="You" fresh />}
         <Panel className="text-center">
           <Eye size={26} className="mx-auto muted" />
-          <p className="display mt-3 text-2xl font-bold">{opp} is guessing</p>
+          <p className="display mt-3 text-2xl font-semibold">{opp} is guessing</p>
           <p className="muted mt-1">Attempt {round.attemptsUsed} of {round.maxAttempts} used. Their guesses stay hidden from you until the round ends.</p>
           <div className="mt-5 flex justify-center gap-1.5" aria-hidden>
             {Array.from({ length: round.maxAttempts }, (_, i) => (
-              <span key={i} className="h-2.5 w-6 rounded-full transition" style={{ background: i < round.attemptsUsed ? "var(--p2)" : "var(--surface-2)" }} />
+              <Bulb key={i} lit={i < round.attemptsUsed} color="#f1b12a" size={16} />
             ))}
           </div>
         </Panel>
@@ -69,8 +70,10 @@ export function GameBoard({ state, round, refresh, names }: Props) {
 function Waiting({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
     <Panel className="py-12 text-center">
-      <motion.div animate={{ rotate: [0, 180, 180, 360] }} transition={{ repeat: Infinity, duration: 3 }} className="mx-auto w-fit text-[var(--brand)]">{icon}</motion.div>
-      <p className="display mt-4 text-2xl font-bold">{title}</p>
+      <div className="well mx-auto grid h-20 w-20 place-items-center rounded-full">
+        <motion.div animate={{ rotate: [0, 180, 180, 360] }} transition={{ repeat: Infinity, duration: 3 }} className="text-[var(--p2)]">{icon}</motion.div>
+      </div>
+      <p className="display mt-5 text-2xl font-semibold">{title}</p>
       <p className="muted mx-auto mt-2 max-w-sm">{text}</p>
     </Panel>
   );
@@ -96,7 +99,7 @@ function SecretPicker({ game, settings, round, refresh }: { game: "number" | "co
     : game === "word" ? new RegExp(`^[a-z]{${len}}$`, "i").test(value) : /^#[0-9a-f]{6}$/i.test(value);
   return (
     <Panel>
-      <h2 className="display text-2xl font-bold">Pick your secret {NOUN[game]}</h2>
+      <h2 className="display text-2xl font-semibold">Pick your secret {NOUN[game]}</h2>
       <p className="muted mt-1">{game === "number" ? `Anything from ${settings.min} to ${settings.max}.` : game === "word" ? `Any ${len}-letter word.` : "Your partner needs to get close enough to match it."} Once locked, it's sealed for good.</p>
       <div className="mt-6">
         {game === "word" ? (
@@ -123,7 +126,7 @@ function SecretPicker({ game, settings, round, refresh }: { game: "number" | "co
             </Button>
           </motion.div>
         ) : (
-          <motion.div key="b" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-2xl p-4" style={{ background: "var(--surface-2)" }}>
+          <motion.div key="b" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="well mt-6 rounded-2xl p-4">
             <p className="font-semibold">Lock {game !== "color" ? <span className="display text-xl uppercase">{value}</span> : <span className="inline-flex items-center gap-2 align-middle"><span className="inline-block h-5 w-5 rounded-md" style={{ background: value }} /><span className="font-mono">{value}</span></span>}? You can't change it afterwards.</p>
             <div className="mt-4 flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setConfirm(false)} disabled={busy}>Change</Button>
@@ -167,8 +170,8 @@ function Guesser({ game, settings, round, refresh, setterName }: { game: "number
       {round.commitment && <Seal compact hash={round.commitment.hash} lockedAt={round.commitment.lockedAt} who={setterName} />}
       <Panel>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="display text-2xl font-bold">Guess the {NOUN[game]}</h2>
-          <span className="text-sm font-semibold" style={{ color: left <= 2 ? "var(--p2)" : "var(--muted)" }} data-testid="attempts-left">{left} {left === 1 ? "attempt" : "attempts"} left</span>
+          <h2 className="display text-2xl font-semibold">Guess the {NOUN[game]}</h2>
+          <span className="text-sm font-semibold" style={{ color: left <= 2 ? "var(--p1)" : "var(--muted)" }} data-testid="attempts-left">{left} {left === 1 ? "attempt" : "attempts"} left</span>
         </div>
         {game === "word" ? (
           <form onSubmit={submit} className="mt-5 flex gap-2">
@@ -181,6 +184,7 @@ function Guesser({ game, settings, round, refresh, setterName }: { game: "number
         ) : game === "number" ? (
           <>
             <p className="muted mt-1">It's between <b className="text-[var(--text)]">{range[0]}</b> and <b className="text-[var(--text)]">{range[1]}</b>.</p>
+            <Ruler min={Number(settings.min)} max={Number(settings.max)} lo={range[0]} hi={range[1]} guesses={moves.map((m) => +m.guess)} />
             <form onSubmit={submit} className="mt-5 flex gap-2">
               <label htmlFor="guess" className="sr-only">Your guess</label>
               <input id="guess" className="input display text-center text-4xl font-bold" type="number" inputMode="numeric" autoFocus
@@ -198,12 +202,13 @@ function Guesser({ game, settings, round, refresh, setterName }: { game: "number
       </Panel>
       {moves.length > 0 && (
         <Panel className="p-3 sm:p-4">
-          <ul className="space-y-2" data-testid="guess-history">
+          <ul className={game === "color" ? "grid gap-3 sm:grid-cols-2" : "space-y-2"} data-testid="guess-history">
             <AnimatePresence initial={false}>
               {[...moves].reverse().map((m) => (
-                <motion.li key={m.moveNumber} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: "var(--surface-2)" }}>
-                  <span className="muted w-6 text-sm tabular-nums">#{m.moveNumber}</span>
+                <motion.li key={m.moveNumber} layout initial={{ opacity: 0, y: -10, rotate: game === "color" ? -2 : 0 }} animate={{ opacity: 1, y: 0, rotate: 0 }}
+                  className={game === "color" ? "flex gap-3 rounded-lg p-2.5" : "well flex items-center gap-3 rounded-xl px-4 py-3"}
+                  style={game === "color" ? PAPER : undefined}>
+                  <span className={`${game === "color" ? "hidden" : ""} muted w-6 text-sm tabular-nums`}>#{m.moveNumber}</span>
                   {game === "number" ? <NumberRow m={m} /> : game === "word" ? <WordRow m={m} /> : <ColorRow m={m} threshold={Number(settings.threshold)} />}
                 </motion.li>
               ))}
@@ -219,31 +224,30 @@ function NumberRow({ m }: { m: { guess: string; result: any } }) {
   const h = m.result.hint as string;
   return (
     <>
-      <span className="display flex-1 text-2xl font-bold">{m.guess}</span>
-      <span className="flex items-center gap-1.5 font-semibold" style={{ color: h === "correct" ? "var(--brand)" : h === "too_high" ? "var(--p2)" : "var(--p1)" }}>
+      <span className="display flex-1 text-2xl font-semibold tabular-nums">{m.guess}</span>
+      <span className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style={{ background: h === "correct" ? "var(--felt)" : h === "too_high" ? "var(--p1)" : "var(--brand)", color: "#fff" }}>
         {h === "too_high" ? <><ArrowDown size={18} />Too high</> : h === "too_low" ? <><ArrowUp size={18} />Too low</> : <><Check size={18} />Correct!</>}
       </span>
     </>
   );
 }
 
-const arrow = (d: string) => (d === "up" ? "↑" : d === "down" ? "↓" : "✓");
-function ColorRow({ m, threshold }: { m: { guess: string; result: any }; threshold: number }) {
+function ColorRow({ m, threshold }: { m: { guess: string; result: any; moveNumber?: number }; threshold: number }) {
   const sim = Number(m.result.similarity);
   const [r, g, b] = hexToRgb(m.guess);
   return (
     <>
-      <span className="h-10 w-10 shrink-0 rounded-xl border border-[var(--line)]" style={{ background: m.guess }} title={`rgb(${r}, ${g}, ${b})`} />
-      <div className="min-w-0 flex-1">
+      <span className="h-20 w-16 shrink-0 rounded-sm" style={{ background: m.guess, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" }} title={`rgb(${r}, ${g}, ${b})`} />
+      <div className="min-w-0 flex-1" style={{ color: "#2a1d13" }}>
         <div className="flex items-baseline justify-between gap-2">
-          <span className="font-mono text-sm">{m.guess.toUpperCase()}</span>
-          <span className="display text-xl font-bold" style={{ color: m.result.solved ? "var(--brand)" : undefined }}>{sim.toFixed(1)}%</span>
+          <span className="font-mono text-xs font-semibold uppercase tracking-wide">{m.guess.toUpperCase()}</span>
+          <span className="display text-2xl font-semibold tabular-nums" style={{ color: m.result.solved ? "var(--felt)" : undefined }}>{sim.toFixed(1)}%</span>
         </div>
-        <div className="relative mt-1.5 h-2 rounded-full" style={{ background: "var(--bg)" }} aria-label={`Similarity ${sim}%`}>
-          <div className="h-full rounded-full" style={{ width: `${sim}%`, background: "linear-gradient(90deg,var(--p2),var(--brand),var(--p1))" }} />
-          <div className="absolute top-[-3px] h-[14px] w-0.5 bg-[var(--text)]" style={{ left: `${threshold}%` }} title={`Target ${threshold}%`} />
+        <div className="relative mt-1.5 h-2 rounded-full bg-black/10" aria-label={`Similarity ${sim}%`}>
+          <div className="h-full rounded-full" style={{ width: `${sim}%`, background: m.result.solved ? "var(--felt)" : "#2a1d13" }} />
+          <div className="absolute top-[-3px] h-[14px] w-0.5 bg-[var(--p1)]" style={{ left: `${threshold}%` }} title={`Target ${threshold}%`} />
         </div>
-        <div className="muted mt-1 flex justify-between text-xs">
+        <div className="mt-1.5 flex justify-between text-[11px] opacity-70">
           <span>Distance {m.result.distance}</span>
           {m.result.channels && <span className="font-mono">R{arrow(m.result.channels.r)} G{arrow(m.result.channels.g)} B{arrow(m.result.channels.b)}</span>}
         </div>
@@ -252,15 +256,50 @@ function ColorRow({ m, threshold }: { m: { guess: string; result: any }; thresho
   );
 }
 
-const TILE: Record<string, string> = { correct: "#16a34a", present: "#d97706", absent: "var(--line)" };
+/** Paint-chip card stock. */
+const PAPER: React.CSSProperties = { background: "#fbf8f1", boxShadow: "0 1px 0 rgba(0,0,0,.08), 0 6px 12px -8px rgba(0,0,0,.45)" };
+
+/** A wooden ruler from min to max: ruled-out ranges are shaded, guesses are pins. */
+function Ruler({ min, max, lo, hi, guesses }: { min: number; max: number; lo: number; hi: number; guesses: number[] }) {
+  const span = Math.max(1, max - min);
+  const x = (v: number) => 2 + ((v - min) / span) * 96;
+  const ticks = 20;
+  return (
+    <div className="relative mt-5 h-16 rounded-md" aria-hidden
+      style={{ background: "repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 2px, transparent 2px 9px), linear-gradient(180deg,#e9c98f,#d8ae6b)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.5), 0 3px 0 #9d7337, 0 8px 12px -8px rgba(0,0,0,.5)" }}>
+      {Array.from({ length: ticks + 1 }, (_, i) => (
+        <span key={i} className="absolute top-0 w-px bg-[#5a3d1a]" style={{ left: `${2 + (i / ticks) * 96}%`, height: i % 5 === 0 ? 16 : 9, opacity: 0.7 }} />
+      ))}
+      <span className="absolute bottom-1 left-[2%] text-[11px] font-bold text-[#5a3d1a]">{min}</span>
+      <span className="absolute bottom-1 right-[2%] text-[11px] font-bold text-[#5a3d1a]">{max}</span>
+      {/* ruled out */}
+      <motion.span className="absolute inset-y-0 left-0 rounded-l-md" animate={{ width: `${Math.max(0, x(lo) - 0.5)}%` }} style={{ background: "repeating-linear-gradient(135deg, rgba(60,35,10,.32) 0 4px, rgba(60,35,10,.12) 4px 8px)" }} />
+      <motion.span className="absolute inset-y-0 right-0 rounded-r-md" animate={{ width: `${Math.max(0, 100 - x(hi) - 0.5)}%` }} style={{ background: "repeating-linear-gradient(135deg, rgba(60,35,10,.32) 0 4px, rgba(60,35,10,.12) 4px 8px)" }} />
+      {guesses.map((g, i) => (
+        <motion.span key={i} initial={{ y: -14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="absolute -top-2 -ml-[7px] flex flex-col items-center" style={{ left: `${x(g)}%` }}>
+          <span className="h-3.5 w-3.5 rounded-full" style={{ background: glossy("#d6382f") }} />
+          <span className="h-5 w-0.5 bg-[#6b5a48]" />
+          <span className="mt-0.5 text-[10px] font-bold text-[#3a2815]">{g}</span>
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+const arrow = (d: string) => (d === "up" ? "↑" : d === "down" ? "↓" : "✓");
+const TILE: Record<string, React.CSSProperties> = {
+  correct: { background: "linear-gradient(180deg,#45ad73,#2f8f5c)", color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 #1d6540" },
+  present: { background: "linear-gradient(180deg,#f6c650,#f1b12a)", color: "#3a2706", boxShadow: "inset 0 1px 0 rgba(255,255,255,.5), 0 3px 0 #a8770f" },
+  absent: { background: "linear-gradient(180deg,#d9c3a0,#c7ad86)", color: "rgba(58,40,21,.6)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 #9d8360" },
+};
 function WordRow({ m }: { m: { guess: string; result: any } }) {
   const letters: string[] = m.result.letters ?? [];
   return (
     <span className="flex flex-1 gap-1.5" aria-label={letters.map((l, i) => `${m.guess[i]} ${l}`).join(", ")}>
       {m.guess.split("").map((ch, i) => (
-        <motion.span key={i} initial={{ rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ delay: i * 0.08 }}
-          className="display grid h-11 w-11 place-items-center rounded-lg text-xl font-bold uppercase text-white"
-          style={{ background: TILE[letters[i]] ?? "var(--line)", color: letters[i] === "absent" ? "var(--text)" : "#fff" }}>{ch}</motion.span>
+        <motion.span key={i} initial={{ rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ delay: i * 0.1 }}
+          className="display grid h-12 w-11 place-items-center rounded-md text-2xl font-semibold uppercase"
+          style={TILE[letters[i]] ?? TILE.absent}>{ch}</motion.span>
       ))}
     </span>
   );

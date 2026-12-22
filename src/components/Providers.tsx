@@ -28,7 +28,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
               <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8 }} role="status"
                 className="surface pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm shadow-2xl shadow-black/30">
-                <Icon size={18} style={{ color: t.kind === "error" ? "var(--p2)" : t.kind === "success" ? "var(--p1)" : "var(--brand)" }} />
+                <Icon size={18} style={{ color: t.kind === "error" ? "var(--danger)" : t.kind === "success" ? "var(--felt)" : "var(--link)" }} />
                 {t.text}
               </motion.div>
             );

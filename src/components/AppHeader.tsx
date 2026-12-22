@@ -41,7 +41,7 @@ export function AppHeader({ profile }: { profile?: { nickname: string; avatar: s
         <nav className="surface fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-around rounded-2xl py-1.5 shadow-xl shadow-black/30 md:hidden" aria-label="Main">
           {nav.map(([href, label]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-              className={`focus-ring rounded-lg px-3 py-2 text-xs font-semibold ${path === href ? "text-[var(--brand)]" : "muted"}`}>{label}</Link>
+              className={`focus-ring rounded-lg px-3 py-2 text-xs font-semibold ${path === href ? "text-[var(--link)]" : "muted"}`}>{label}</Link>
           ))}
         </nav>
       )}

@@ -19,11 +19,11 @@ export function History() {
     const next = await apiFetch<Data>(`/api/me/history?before=${encodeURIComponent(data.nextCursor)}`);
     setData({ ...data, games: [...data.games, ...next.games], nextCursor: next.nextCursor }); setMore(false);
   };
-  if (error) return <p className="mt-10 text-center" style={{ color: "var(--p2)" }}>{error}</p>;
-  if (!data) return <Loader2 className="mx-auto mt-20 animate-spin text-[var(--brand)]" size={32} aria-label="Loading" />;
+  if (error) return <p className="mt-10 text-center" style={{ color: "var(--danger)" }}>{error}</p>;
+  if (!data) return <Loader2 className="mx-auto mt-20 animate-spin text-[var(--link)]" size={32} aria-label="Loading" />;
   return (
     <>
-      <h1 className="display-wide mt-4 text-4xl font-extrabold">Game history</h1>
+      <h1 className="display-wide mt-4 text-4xl font-semibold">Game history</h1>
       {data.perGame.length > 0 && (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {data.perGame.map((g) => {
@@ -31,7 +31,7 @@ export function History() {
             const coop = GAME_BY_ID[g.gameType as keyof typeof GAME_BY_ID]?.coop;
             return (
               <Panel key={g.gameType} className="p-4">
-                <div className="flex items-center gap-2 text-sm font-semibold"><I size={16} className="text-[var(--brand)]" />{gameName(g.gameType)}</div>
+                <div className="flex items-center gap-2 text-sm font-semibold"><I size={16} className="text-[var(--link)]" />{gameName(g.gameType)}</div>
                 <p className="display mt-2 text-2xl font-bold">{coop ? `${g.bestCompat ?? 0}%` : `${g.wins}–${g.losses}`}</p>
                 <p className="muted text-xs">{coop ? `best sync · ${g.games} played` : `${g.games} played${g.draws ? ` · ${g.draws} draws` : ""} · ${g.points} pts`}</p>
               </Panel>
@@ -43,7 +43,7 @@ export function History() {
         {data.games.length === 0 ? (
           <div className="py-10 text-center"><HistoryIcon className="mx-auto muted" size={28} /><p className="mt-3 font-semibold">No finished games yet</p>
             <p className="muted mt-1 text-sm">Every finished game lands here with its fairness proof.</p>
-            <Link href="/dashboard" className="mt-4 inline-block font-semibold text-[var(--brand)]">Start a game</Link></div>
+            <Link href="/dashboard" className="mt-4 inline-block font-semibold text-[var(--link)]">Start a game</Link></div>
         ) : (
           <ul className="divide-y divide-[var(--line)]">
             {data.games.map((g) => (
@@ -53,9 +53,9 @@ export function History() {
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{gameName(g.gameType)} vs {g.opponent.nickname}</span>
                     <span className="muted text-sm">{new Date(g.at).toLocaleString()}{g.reason === "forfeit" ? " · forfeit" : ""}</span></span>
                   {g.compatibility != null && !["quiz"].includes(g.gameType) && GAME_BY_ID[g.gameType as keyof typeof GAME_BY_ID]?.coop
-                    ? <span className="display text-xl font-bold text-[var(--p2)]">{g.compatibility}%</span>
+                    ? <span className="display text-xl font-bold text-[var(--p1)]">{g.compatibility}%</span>
                     : <><span className="display text-xl font-bold">{g.score}</span>
-                      <span className="w-12 text-right text-sm font-bold" style={{ color: g.result === "win" ? "var(--p1)" : g.result === "loss" ? "var(--p2)" : "var(--muted)" }}>
+                      <span className="w-12 text-right text-sm font-bold" style={{ color: g.result === "win" ? "var(--felt)" : g.result === "loss" ? "var(--p1)" : "var(--muted)" }}>
                         {g.result === "win" ? "Won" : g.result === "loss" ? "Lost" : "Draw"}</span></>}
                 </Link>
               </li>

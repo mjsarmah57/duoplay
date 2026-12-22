@@ -53,8 +53,8 @@ export function VerifiedBadge({ status }: { status: Status }) {
   if (status === "none") return <span className="text-sm font-semibold muted">Nothing sealed</span>;
   const ok = status === "verified";
   return (
-    <span data-testid="verify-badge" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide text-white"
-      style={{ background: ok ? "linear-gradient(90deg,#0891b2,#7c3aed)" : "#e11d48" }}>
+    <span data-testid="verify-badge" className="inline-flex -rotate-3 items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-extrabold tracking-[0.12em]"
+      style={{ color: ok ? "var(--felt)" : "var(--danger)", border: "2px solid currentColor", boxShadow: "inset 0 0 0 1px currentColor", background: "color-mix(in srgb, currentColor 8%, transparent)" }}>
       {ok ? <BadgeCheck size={15} /> : <ShieldAlert size={15} />}{ok ? "VERIFIED" : "FAILED"}
     </span>
   );
@@ -71,7 +71,7 @@ export function FairnessCard({ round, gameType, names, title }: { round: RoundVi
   const [open, setOpen] = useState(false);
   const seals = sealsOf(round, names);
   return (
-    <div className="rounded-2xl border border-[var(--line)] p-4" style={{ background: "var(--surface-2)" }}>
+    <div className="well rounded-2xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3"><span className="font-semibold">Round {round.number}</span>{title}</div>
         <VerifiedBadge status={v.status} />
@@ -89,7 +89,7 @@ export function FairnessCard({ round, gameType, names, title }: { round: RoundVi
                 <dt className="muted">Commitment created</dt><dd>{new Date(s.lockedAt).toLocaleString()}</dd>
                 <dt className="muted">Round ID</dt><dd className="hash">{round.id}</dd>
                 <dt className="muted">Commitment (SHA-256)</dt><dd className="hash">{s.hash}</dd>
-                <dt className="muted">Recomputed here</dt><dd className="hash" style={{ color: d?.ok ? "var(--p1)" : "var(--p2)" }}>{d?.recomputed ?? "—"}</dd>
+                <dt className="muted">Recomputed here</dt><dd className="hash" style={{ color: d?.ok ? "var(--felt)" : "var(--danger)" }}>{d?.recomputed ?? "—"}</dd>
                 {s.answer != null && s.salt != null && <>
                   <dt className="muted">Revealed value</dt><dd className="font-mono break-all">{s.answer}</dd>
                   <dt className="muted">Revealed salt</dt><dd className="hash">{s.salt}</dd>

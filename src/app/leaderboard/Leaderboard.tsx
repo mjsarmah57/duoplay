@@ -14,7 +14,7 @@ export function Leaderboard() {
   const { data, error } = useFetch<{ rows: Row[] }>(`/api/leaderboard?scope=${scope}&game=${game}`);
   return (
     <>
-      <h1 className="display-wide mt-4 text-4xl font-extrabold">Leaderboard</h1>
+      <h1 className="display-wide mt-4 text-4xl font-semibold">Leaderboard</h1>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Segmented label="Scope" value={scope} options={[{ value: "global", label: "Everyone" }, { value: "friends", label: "Friends" }]} onChange={setScope} />
         <label htmlFor="lb-game" className="sr-only">Game</label>
@@ -24,7 +24,7 @@ export function Leaderboard() {
         </select>
       </div>
       <Panel className="mt-5 p-2 sm:p-3">
-        {error ? <p className="p-6 text-center" style={{ color: "var(--p2)" }}>{error}</p> : !data ? <Loader2 className="mx-auto my-10 animate-spin text-[var(--brand)]" aria-label="Loading" /> :
+        {error ? <p className="p-6 text-center" style={{ color: "var(--danger)" }}>{error}</p> : !data ? <Loader2 className="mx-auto my-10 animate-spin text-[var(--link)]" aria-label="Loading" /> :
           data.rows.length === 0 ? (
             <div className="py-12 text-center"><Trophy className="mx-auto muted" size={28} /><p className="mt-3 font-semibold">Nobody here yet</p>
               <p className="muted mt-1 text-sm">{scope === "friends" ? "Add friends after a game to compare records." : "Finish a game to get on the board."}</p></div>

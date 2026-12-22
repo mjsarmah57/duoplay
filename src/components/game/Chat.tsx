@@ -28,9 +28,9 @@ export function Chat({ state, refresh }: { state: RoomState; refresh: () => Prom
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label={`Open chat${unread > 0 ? `, ${unread} unread` : ""}`}
-        className="focus-ring fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-30 grid h-14 w-14 place-items-center rounded-full bg-[var(--brand)] text-white shadow-xl shadow-violet-900/40">
+        className="focus-ring fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-30 grid h-14 w-14 place-items-center btn-toy rounded-full">
         <MessageCircle size={24} />
-        {unread > 0 && <span className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-[var(--p2)] px-1.5 text-xs font-bold">{unread}</span>}
+        {unread > 0 && <span className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-[var(--p1)] px-1.5 text-xs font-bold text-white">{unread}</span>}
       </button>
       <AnimatePresence>
         {open && (
@@ -47,7 +47,7 @@ export function Chat({ state, refresh }: { state: RoomState; refresh: () => Prom
                 return (
                   <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
                     <span className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2"
-                      style={{ background: mine ? "var(--brand)" : "var(--surface-2)", color: mine ? "#fff" : undefined }}>{m.body}</span>
+                      style={{ background: mine ? "var(--brand)" : "var(--surface-2)", color: mine ? "#fff" : undefined, boxShadow: "0 2px 0 rgb(var(--shadow) / .25)" }}>{m.body}</span>
                     <span className="muted mt-0.5 text-[11px]">{names[m.userId] ?? "Player"} · {new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
                 );
@@ -56,7 +56,7 @@ export function Chat({ state, refresh }: { state: RoomState; refresh: () => Prom
             <form onSubmit={send} className="flex gap-2 border-t border-[var(--line)] p-3">
               <label htmlFor="chat-input" className="sr-only">Message</label>
               <input id="chat-input" className="input py-2.5" maxLength={300} autoComplete="off" placeholder="Message" value={text} onChange={(e) => setText(e.target.value)} />
-              <button type="submit" aria-label="Send" disabled={!text.trim()} className="focus-ring grid w-12 shrink-0 place-items-center rounded-xl bg-[var(--brand)] text-white disabled:opacity-50"><Send size={18} /></button>
+              <button type="submit" aria-label="Send" disabled={!text.trim()} className="focus-ring btn-toy grid w-12 shrink-0 place-items-center rounded-xl"><Send size={18} /></button>
             </form>
           </motion.aside>
         )}

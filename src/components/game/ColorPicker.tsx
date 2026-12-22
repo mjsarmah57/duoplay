@@ -20,7 +20,8 @@ export function ColorPicker({ value, onChange, disabled }: { value: string; onCh
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <label className="relative block h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 border-[var(--line)]" style={{ background: value }}>
+        <label className="relative block h-24 w-20 shrink-0 cursor-pointer overflow-hidden rounded-[4px] p-1.5 pb-6" style={{ background: "#fbf8f1", boxShadow: "0 1px 0 rgba(0,0,0,.15), 0 8px 14px -8px rgba(0,0,0,.6)" }}>
+          <span className="block h-full w-full rounded-[2px]" style={{ background: value }} />
           <span className="sr-only">Open colour picker</span>
           <input type="color" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </label>
@@ -30,11 +31,13 @@ export function ColorPicker({ value, onChange, disabled }: { value: string; onCh
             onChange={(e) => { const v = e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value; onChange(v.toLowerCase()); }} />
         </div>
       </div>
-      <div className="grid grid-cols-8 gap-1.5" role="listbox" aria-label="Palette">
+      <div className="grid grid-cols-8 gap-1.5 sm:gap-2" role="listbox" aria-label="Palette">
         {palette.map((c) => (
           <button key={c} type="button" role="option" aria-selected={c === value} aria-label={c} disabled={disabled} onClick={() => onChange(c)}
-            className="focus-ring aspect-square rounded-lg transition hover:scale-110"
-            style={{ background: c, outline: c === value ? "3px solid var(--text)" : "none", outlineOffset: 2 }} />
+            className="focus-ring aspect-[4/5] rounded-[3px] transition hover:-translate-y-1"
+            style={{ background: `linear-gradient(${c},${c}) top / 100% 76% no-repeat, #fbf8f1`, padding: 0,
+              boxShadow: c === value ? "0 0 0 3px var(--brand), 0 6px 10px -4px rgba(0,0,0,.5)" : "0 1px 0 rgba(0,0,0,.15), 0 4px 8px -5px rgba(0,0,0,.5)",
+              transform: c === value ? "translateY(-4px)" : undefined }} />
         ))}
       </div>
       <div className="space-y-2">

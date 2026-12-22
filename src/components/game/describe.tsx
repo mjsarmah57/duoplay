@@ -18,6 +18,7 @@ export function describeRound(r: RoundView, gameType: string, names: Record<stri
   const ids = [...Object.keys(names).filter((id) => id in ans), ...Object.keys(ans).filter((id) => !(id in names))];
   const other = ids.find((i) => i !== meId) ?? "";
   const nm = (id: string | null | undefined) => (id ? names[id] ?? "Player" : "—");
+  const wins = (id: string | null | undefined) => (id === meId ? "You win" : `${nm(id)} wins`);
   switch (gameType) {
     case "codebreaker":
       return {
@@ -42,10 +43,10 @@ export function describeRound(r: RoundView, gameType: string, names: Record<stri
     case "rps":
       return {
         visual: <span className="text-2xl">{ids.map((i) => (ans[i] ? RPS[ans[i] as keyof typeof RPS].emoji : "⏳")).join(" vs ")}</span>,
-        text: r.winnerId ? `${nm(r.winnerId)} wins the throw` : OUT[r.outcome ?? ""] ?? "",
+        text: r.winnerId ? `${wins(r.winnerId)} the throw` : OUT[r.outcome ?? ""] ?? "",
       };
     case "tictactoe":
-      return { text: r.winnerId ? `${nm(r.winnerId)} wins${r.outcome === "turn_timeout" ? " on time" : ""}` : "Draw" };
+      return { text: r.winnerId ? `${wins(r.winnerId)}${r.outcome === "turn_timeout" ? " on time" : ""}` : "Draw" };
     case "memory":
       return { text: r.winnerId ? `${nm(r.winnerId)} found the most pairs` : "Even split" };
     case "sync_number": case "sync_color":

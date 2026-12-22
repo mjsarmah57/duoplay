@@ -36,16 +36,16 @@ export function CustomQuestions({ state, refresh }: { state: RoomState; refresh:
 
   return (
     <div className="mt-6 border-t border-[var(--line)] pt-5">
-      <h3 className="flex items-center gap-2 font-bold"><Lock size={16} className="text-[var(--brand)]" />Your own questions</h3>
+      <h3 className="flex items-center gap-2 font-bold"><Lock size={16} className="text-[var(--link)]" />Your own questions</h3>
       <p className="muted mt-1 text-sm">Only the two of you can see these. Pick the “Our own questions” pack to play them.</p>
       {state.customQuestions.length > 0 && (
         <ul className="mt-3 space-y-2">
           {state.customQuestions.map((q) => (
-            <li key={q.id} className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-sm" style={{ background: "var(--surface-2)" }}>
+            <li key={q.id} className="well flex items-start gap-3 rounded-xl px-3 py-2.5 text-sm">
               <span className="min-w-0 flex-1"><span className="font-semibold">{q.text}</span>
                 <span className="muted block text-xs">{q.options.join(" · ")}</span></span>
               {q.authorId === state.me.id && (
-                <button onClick={() => remove(q.id)} aria-label={`Delete question: ${q.text}`} className="focus-ring muted rounded p-1 hover:text-[var(--p2)]"><Trash2 size={16} /></button>
+                <button onClick={() => remove(q.id)} aria-label={`Delete question: ${q.text}`} className="focus-ring muted rounded p-1 hover:text-[var(--danger)]"><Trash2 size={16} /></button>
               )}
             </li>
           ))}

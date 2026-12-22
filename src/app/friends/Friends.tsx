@@ -16,8 +16,8 @@ export function Friends() {
     try { await apiFetch("/api/friends", { method, body }); toast(ok, "success"); await reload(); }
     catch (e) { toast(e instanceof ApiError ? e.message : "Something went wrong", "error"); }
   };
-  if (error) return <p className="mt-10 text-center" style={{ color: "var(--p2)" }}>{error}</p>;
-  if (!data) return <Loader2 className="mx-auto mt-20 animate-spin text-[var(--brand)]" size={32} aria-label="Loading" />;
+  if (error) return <p className="mt-10 text-center" style={{ color: "var(--danger)" }}>{error}</p>;
+  if (!data) return <Loader2 className="mx-auto mt-20 animate-spin text-[var(--link)]" size={32} aria-label="Loading" />;
   const Row = ({ p, children }: { p: P; children?: React.ReactNode }) => (
     <li className="flex items-center gap-3 py-3">
       <Avatar avatar={p.avatar} size={40} />
@@ -28,7 +28,7 @@ export function Friends() {
   );
   return (
     <>
-      <h1 className="display-wide mt-4 text-4xl font-extrabold">Friends</h1>
+      <h1 className="display-wide mt-4 text-4xl font-semibold">Friends</h1>
       {data.incoming.length > 0 && (
         <Panel className="mt-6"><h2 className="font-bold">Requests</h2>
           <ul className="divide-y divide-[var(--line)]">{data.incoming.map((p) => (

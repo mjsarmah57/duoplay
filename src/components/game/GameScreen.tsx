@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { WifiOff, Flag } from "lucide-react";
 import type { RoomState } from "@/lib/game/state";
 import { Avatar } from "../Avatar";
+import { Bulb, PIECE } from "./materials";
 import { Button, Panel } from "../ui";
 import { Countdown, useRemaining } from "./Countdown";
 import { GameBoard } from "./GameBoard";
@@ -55,44 +56,49 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Panel className="p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-semibold">{info?.name ?? "Game"} <span className="muted font-normal">· {totalRounds ? `question ${round.number} of ${totalRounds}` : s.gameType === "memory" ? "one board" : `round ${round.number}, best of ${s.bestOf}`}</span></p>
+      {/* game-show scoreboard: a lacquered bar with lit name plates */}
+      <div className="rounded-[22px] p-3 text-white sm:p-4" data-testid="scoreboard-bar"
+        style={{ background: "linear-gradient(180deg,#2a211b,#17110d)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(255,210,122,.18), 0 5px 0 #0b0806, 0 18px 30px -14px rgba(0,0,0,.6)" }}>
+        <div className="flex items-center justify-between gap-3 px-1">
+          <p className="min-w-0 truncate text-sm"><span className="display text-base font-semibold text-[#ffd27a]">{info?.name ?? "Game"}</span>
+            <span className="text-white/55"> · {totalRounds ? `question ${round.number} of ${totalRounds}` : s.gameType === "memory" ? "one board" : `round ${round.number}, best of ${s.bestOf}`}</span></p>
           <Countdown deadline={deadline} total={total} now={now} label={timerLabel} />
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-3" data-testid="scoreboard">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3" data-testid="scoreboard">
           {ordered.map((p, i) => {
-            const color = i === 0 ? "var(--p1)" : "var(--p2)";
+            const color = i === 0 ? PIECE.red : PIECE.gold;
             const { text: role, active } = roleOf(p.id);
             return (
-              <div key={p.id} className="flex items-center gap-3 rounded-2xl p-3 transition" style={{ background: "var(--surface-2)", boxShadow: active ? `inset 0 0 0 2px ${color}` : undefined }}>
-                <div className="relative"><Avatar avatar={p.avatar} size={42} />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[var(--surface-2)]" style={{ background: p.connected ? "#22c55e" : "#64748b" }} title={p.connected ? "Connected" : "Disconnected"} />
+              <div key={p.id} className={`relative flex items-center gap-2.5 overflow-hidden rounded-2xl p-2.5 transition sm:gap-3 sm:p-3 ${i === 1 ? "flex-row-reverse text-right" : ""}`}
+                style={{ background: active ? `linear-gradient(${i === 0 ? 90 : 270}deg, ${color}38, transparent 85%), #231a14` : "#231a14",
+                  boxShadow: active ? `inset 0 0 0 2px ${color}, 0 0 20px ${color}40` : "inset 0 2px 5px rgba(0,0,0,.6)" }}>
+                <div className="relative hidden shrink-0 min-[420px]:block"><Avatar avatar={p.avatar} size={40} />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#231a14]" style={{ background: p.connected ? "#3fcf7a" : "#6b5d50" }} title={p.connected ? "Connected" : "Disconnected"} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{p.id === state.me.id ? "You" : p.nickname}</p>
-                  <p className="truncate text-xs" style={{ color: active ? color : "var(--muted)" }}>{role}</p>
+                  <p className="truncate text-xs" style={{ color: active ? color : "rgba(255,255,255,.5)" }}>{role}</p>
                 </div>
                 {usesPips ? (
-                  <div className="flex gap-1" aria-label={`${s.score[p.id]?.rounds ?? 0} rounds won`}>
-                    {Array.from({ length: need }, (_, k) => (
-                      <span key={k} className="h-3 w-3 rounded-full" style={{ background: k < (s.score[p.id]?.rounds ?? 0) ? color : "var(--line)" }} />
-                    ))}
+                  <div className={`flex gap-1.5 ${i === 1 ? "flex-row-reverse" : ""}`} aria-label={`${s.score[p.id]?.rounds ?? 0} rounds won`}>
+                    {Array.from({ length: need }, (_, k) => <Bulb key={k} lit={k < (s.score[p.id]?.rounds ?? 0)} color={color} />)}
                   </div>
                 ) : !info?.coop && s.gameType !== "memory" ? (
-                  <span className="display text-xl font-bold tabular-nums" style={{ color }}>{s.score[p.id]?.points ?? 0}</span>
+                  <motion.span key={s.score[p.id]?.points ?? 0} initial={{ rotateX: -90 }} animate={{ rotateX: 0 }}
+                    className="display-wide grid h-10 min-w-[2.75rem] place-items-center rounded-lg px-2 text-2xl font-bold tabular-nums"
+                    style={{ background: "#0f0b08", color, textShadow: `0 0 12px ${color}88`, boxShadow: "inset 0 2px 4px rgba(0,0,0,.8)" }}>{s.score[p.id]?.points ?? 0}</motion.span>
                 ) : null}
               </div>
             );
           })}
         </div>
-      </Panel>
+      </div>
 
       <AnimatePresence>
         {opp && !opp.connected && sinceSeen > 15000 && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3" style={{ borderColor: "var(--p2)" }} role="alert">
-            <WifiOff size={18} style={{ color: "var(--p2)" }} />
+            className="surface flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3" role="alert">
+            <WifiOff size={18} style={{ color: "var(--p1)" }} />
             <span className="flex-1 text-sm">{opp.nickname} lost connection. {claimLeft > 0 ? `Holding their spot for ${Math.ceil(claimLeft / 1000)}s.` : "They didn't come back in time."}</span>
             {claimLeft === 0 && <Button size="sm" onClick={() => forfeit(true)}>Claim the win</Button>}
           </motion.div>
@@ -100,7 +106,7 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
       </AnimatePresence>
 
       {info?.coop && s.compatibility != null && (
-        <p className="text-center text-sm font-semibold" data-testid="compat-live">So far you're <span className="text-[var(--brand)]">{s.compatibility}%</span> in sync</p>
+        <p className="text-center text-sm font-semibold" data-testid="compat-live">So far you're <span className="display text-lg text-[var(--p1)]">{s.compatibility}%</span> in sync</p>
       )}
       {prev && <PrevRound key={prev.id} round={prev} gameType={s.gameType} names={names} meId={state.me.id} settings={s.settings} />}
 
@@ -126,7 +132,7 @@ function PrevRound({ round, gameType, names, meId, settings }: { round: import("
   const d = describeRound(round, gameType, names, meId, settings);
   return (
     <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-4 py-3" style={{ background: "var(--surface-2)" }} data-testid="prev-round">
+      className="surface flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-4 py-3" data-testid="prev-round">
       <span className="muted text-sm">Round {round.number}</span>
       {d.visual}
       <span className="min-w-0 flex-1 text-sm font-medium">{d.text}</span>
@@ -157,7 +163,7 @@ function Reactions({ state }: { state: RoomState }) {
       </div>
       <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Send a reaction">
         {REACTIONS.map((e) => (
-          <button key={e} onClick={() => send(e)} className="focus-ring grid h-11 w-11 place-items-center rounded-full text-xl transition hover:scale-110 active:scale-95" style={{ background: "var(--surface-2)" }} aria-label={`React ${e}`}>{e}</button>
+          <button key={e} onClick={() => send(e)} className="btn-tray focus-ring grid h-11 w-11 place-items-center rounded-full text-xl hover:-translate-y-0.5" aria-label={`React ${e}`}>{e}</button>
         ))}
       </div>
     </>

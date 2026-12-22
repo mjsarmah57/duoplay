@@ -25,7 +25,7 @@ export function JoinForm({ initial = "" }: { initial?: string }) {
       <input id="room-code" className="input text-center font-mono text-3xl font-bold uppercase tracking-[0.4em]" autoFocus
         autoComplete="off" autoCapitalize="characters" maxLength={6} placeholder="ABC234" value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} aria-invalid={!!err} aria-describedby="join-err" />
-      {err && <p id="join-err" className="text-sm" style={{ color: "var(--p2)" }}>{err}</p>}
+      {err && <p id="join-err" className="text-sm" style={{ color: "var(--danger)" }}>{err}</p>}
       <Button type="submit" size="lg" className="w-full" loading={busy} disabled={code.length !== 6}>Join room</Button>
     </form>
   );
