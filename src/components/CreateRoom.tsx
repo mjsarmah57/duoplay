@@ -8,6 +8,7 @@ import { GAMES, GAME_BY_ID, COUPLE_PACKS } from "@/lib/game/catalog";
 import type { GameType as GT } from "@/lib/game/schemas";
 import clsx from "./clsx";
 import { GamePreview } from "./GamePreview";
+import { RulesList } from "./game/HowToPlay";
 
 export type GameType = GT;
 export interface RoomConfig { gameType: GameType; bestOf: 1 | 3 | 5; settings: Record<string, number | string | boolean> }
@@ -56,6 +57,10 @@ export function RoomConfigForm({ value, onChange, disabled, compact }: { value: 
         <div className="min-w-0">
           <p className="display text-lg font-semibold">{info.name}</p>
           <p className="muted text-sm">{info.blurb}</p>
+          <details className="mt-1.5 text-sm">
+            <summary className="focus-ring cursor-pointer select-none rounded font-semibold text-[var(--link)]">How to play</summary>
+            <RulesList game={value.gameType} className="mt-2" />
+          </details>
         </div>
       </div>
 

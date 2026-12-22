@@ -16,6 +16,26 @@ import { apiFetch, ApiError } from "@/lib/client/api";
 import { useToast } from "../Providers";
 import { play } from "@/lib/client/fx";
 import { REACTIONS } from "@/lib/game/reactions";
+import { HowToPlay } from "./HowToPlay";
+import type { GameType } from "@/lib/game/schemas";
+
+/** When it becomes your move: buzz the phone, and flag the tab title if you're looking elsewhere. */
+function useTurnAlert(myMove: boolean) {
+  const was = useRef(myMove);
+  useEffect(() => {
+    const base = document.title.replace(/^● Your turn · /, "");
+    if (myMove && !was.current) {
+      try { navigator.vibrate?.([60, 40, 60]); } catch { /* not supported */ }
+      if (document.hidden) {
+        document.title = `● Your turn · ${base}`;
+        const back = () => { if (!document.hidden) { document.title = base; document.removeEventListener("visibilitychange", back); } };
+        document.addEventListener("visibilitychange", back);
+      }
+    }
+    if (!myMove) document.title = base;
+    was.current = myMove;
+  }, [myMove]);
+}
 
 export function GameScreen({ state, refresh, now }: { state: RoomState; refresh: () => Promise<void>; now: () => number }) {
   const toast = useToast();
@@ -45,6 +65,7 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
     return { text: locked ? "Locked in" : "Thinking…", active: !locked };
   };
   const timerLabel = round.status === "setting" ? "Time to lock" : fam === "board" ? "Turn timer" : fam === "duel" ? "Time to answer" : "Time to guess";
+  useTurnAlert(roleOf(state.me.id).active);
   const lastRound = useRef(round.id);
   useEffect(() => { if (lastRound.current !== round.id) { lastRound.current = round.id; play("tick"); } }, [round.id]);
 
@@ -61,8 +82,11 @@ export function GameScreen({ state, refresh, now }: { state: RoomState; refresh:
         style={{ background: "linear-gradient(180deg,#2a211b,#17110d)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(255,210,122,.18), 0 5px 0 #0b0806, 0 18px 30px -14px rgba(0,0,0,.6)" }}>
         <div className="flex items-center justify-between gap-3 px-1">
           <p className="min-w-0 truncate text-sm"><span className="display text-base font-semibold text-[#ffd27a]">{info?.name ?? "Game"}</span>
-            <span className="text-white/55"> · {totalRounds ? `question ${round.number} of ${totalRounds}` : s.gameType === "memory" ? "one board" : `round ${round.number}, best of ${s.bestOf}`}</span></p>
-          <Countdown deadline={deadline} total={total} now={now} label={timerLabel} />
+            <span className="text-white/55"> · {totalRounds ? `question ${round.number} of ${totalRounds}` : s.gameType === "memory" || s.gameType === "ludo" ? "one game" : `round ${round.number}, best of ${s.bestOf}`}</span></p>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <HowToPlay game={s.gameType as GameType} dark />
+            <Countdown deadline={deadline} total={total} now={now} label={timerLabel} />
+          </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3" data-testid="scoreboard">
           {ordered.map((p, i) => {

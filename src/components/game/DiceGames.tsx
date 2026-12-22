@@ -164,6 +164,16 @@ export function Ludo({ state, round, refresh, names }: Props) {
     const r = await send(i);
     if (r) play(r.captured ? "win" : r.to === 56 ? "win" : "tap");
   };
+  // only one token can move: move it for you after a beat, like most Ludo apps
+  const autoKey = useRef<number | null>(null);
+  useEffect(() => {
+    if (!canMove || legal.size !== 1 || autoKey.current === b.rolls) return;
+    autoKey.current = b.rolls;
+    const only = [...legal][0];
+    const t = setTimeout(() => moveToken(only), 700);
+    return () => { clearTimeout(t); autoKey.current = null; };   // interrupted: allow it to be scheduled again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canMove, b.rolls, legal.size]);
   const last = b.last as any;
   const who = (c: string) => (b[c] === me ? "You" : names[b[c]] ?? "They");
   const lastText = !last ? null
@@ -172,7 +182,7 @@ export function Ludo({ state, round, refresh, names }: Props) {
     : last.captured ? `${who(last.color)} captured a token!`
     : last.to === 56 ? `${who(last.color)} got a token home!` : null;
   const hint = mine
-    ? b.phase === "roll" ? (b.sixes ? "Six! Roll again" : "Your turn — tap the die") : legal.size > 1 ? `You rolled ${b.dice} — pick a token` : `You rolled ${b.dice} — move your token`
+    ? b.phase === "roll" ? (b.sixes ? "Six! Roll again" : "Your turn — tap the die") : legal.size > 1 ? `You rolled ${b.dice} — pick a token` : `You rolled ${b.dice} — moving your token…`
     : `${names[round.turnUserId!]} is ${b.phase === "roll" ? "rolling" : "moving"}…`;
   const home = (c: string) => (b.tokens[c] as number[]).filter((p) => p === 56).length;
 

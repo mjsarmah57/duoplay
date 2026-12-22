@@ -28,7 +28,7 @@ test("ludo: two browsers roll and move; the dice seed stays hidden; tokens can't
   expect(actions).toBeGreaterThan(8);
   const s = await state(alice, code);
   const r = s.json.session.rounds[0];
-  expect(r.moves.length).toBe(actions);
+  expect(r.moves.length).toBeGreaterThanOrEqual(actions);           // single-choice token moves happen automatically
   expect(r.server.hash).toMatch(/^[0-9a-f]{64}$/);
   expect(r.server.reveal).toBeNull();
   // a direct API call out of turn is refused
@@ -71,4 +71,11 @@ test("reversi: only legal squares are playable, and a move flips", async ({ brow
   await expect(bob.getByTestId("turn")).toContainText("Your turn");
   const b = (await state(alice, code)).json.session.rounds[0].board;
   expect(b.counts).toEqual({ R: 4, Y: 1 });
+
+  // the rules are one tap away in every game
+  await bob.getByTestId("how-to-play").click();
+  const sheet = bob.getByRole("dialog", { name: "How to play Reversi" });
+  await expect(sheet).toContainText("Place a disc so that");
+  await bob.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
 });
