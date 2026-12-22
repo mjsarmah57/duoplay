@@ -49,6 +49,7 @@ export function api<P = Record<string, string>>(fn: (ctx: Ctx<P>) => Promise<unk
       if (burstLimited(`u:${user.id}`, 120)) throw new GameError("RATE_LIMITED", "Too many requests");
       const db = await getDb();
       const data = await fn({ req, params: await route.params, user, db });
+      if (data instanceof NextResponse) return data;
       return NextResponse.json(data ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
     } catch (e) {
       return errorResponse(e);

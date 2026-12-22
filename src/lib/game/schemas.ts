@@ -10,6 +10,7 @@ export const avatar = z.enum(AVATARS);
 // .strict() everywhere: any unexpected field (e.g. a forged "playerId",
 // "score" or "winner") makes the request fail instead of being ignored.
 export const ProfileBody = z.object({ nickname, avatar }).strict();
+export const DeleteAccountBody = z.object({ confirm: z.literal("DELETE", { message: "Type DELETE to confirm" }) }).strict();
 
 export const RoomSettings = z.object({
   min: z.number().int().min(-1_000_000).max(1_000_000).optional(),

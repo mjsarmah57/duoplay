@@ -2,7 +2,7 @@ import type { Db } from "@/lib/db/types";
 import { fromDbError } from "./errors";
 
 const ALLOWED = new Set([
-  "ensure_user", "update_profile", "create_room", "join_room", "update_room", "set_ready",
+  "ensure_user", "delete_account", "update_profile", "create_room", "join_room", "update_room", "set_ready",
   "heartbeat", "start_game", "lock_secret", "submit_guess", "claim_forfeit", "leave_room", "tick_room", "react",
   "submit_answer", "board_move", "send_chat", "friend_request", "friend_respond", "friend_remove",
   "add_custom_question", "delete_custom_question", "daily_challenge", "cleanup",

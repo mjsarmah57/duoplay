@@ -3,6 +3,7 @@ import { Lock, Eye, Timer, RotateCcw } from "lucide-react";
 import { GAMES } from "@/lib/game/catalog";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/Toggles";
+import { GamePreview } from "@/components/GamePreview";
 import { WaxSeal } from "@/components/game/materials";
 import { PIECE, discFace, hole, plastic } from "@/components/game/material-styles";
 
@@ -93,9 +94,10 @@ export default function Landing() {
             {group === "Trust Mode" && <p className="muted mt-1 max-w-2xl">Both of you lock an answer at the same time. Each answer gets its own seal, and both are revealed together.</p>}
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {GAMES.filter((g) => g.group === group).map((g) => (
-                <Link key={g.id} href="/dashboard?create=1" className="focus-ring btn-tray group rounded-2xl p-6 hover:-translate-y-0.5">
-                  <span className="grid h-12 w-12 place-items-center rounded-full" style={{ background: discFace(GROUP_TOKEN[group]), color: group === "Trust Mode" ? "#3a2706" : "#fff" }}><g.icon size={22} /></span>
-                  <h4 className="display mt-4 text-2xl font-semibold">{g.name}</h4>
+                <Link key={g.id} href="/dashboard?create=1" className="focus-ring btn-tray group rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5">
+                  <span className="well block overflow-hidden rounded-xl"><GamePreview game={g.id} className="block aspect-[16/10] w-full" /></span>
+                  <h4 className="display mt-4 flex items-center gap-2 text-2xl font-semibold">
+                    <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: discFace(GROUP_TOKEN[group]) }} />{g.name}</h4>
                   <p className="muted mt-1.5">{g.blurb}</p>
                 </Link>
               ))}

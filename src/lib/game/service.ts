@@ -26,6 +26,10 @@ export async function ensureUser(db: Db, u: { id: string; isGuest: boolean; emai
   return rpc(db, "ensure_user", [u.id, u.isGuest, u.email ?? null, profile?.nickname ?? null, profile?.avatar ?? null]);
 }
 
+export async function deleteAccount(db: Db, userId: string) {
+  return rpc<{ ok: true; forfeited: number }>(db, "delete_account", [userId]);
+}
+
 export async function updateProfile(db: Db, userId: string, nickname: string, avatar: string) {
   return rpc(db, "update_profile", [userId, nickname, avatar]);
 }

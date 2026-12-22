@@ -139,3 +139,18 @@ test("light theme", async ({ browser }) => {
   await b.getByLabel("Solve the whole word").fill("goa trip"); await b.getByRole("button", { name: "Solve" }).click();
   await expect(b.getByTestId("winner")).toBeVisible(); await b.waitForTimeout(1500); await snap(b, "62-light-results");
 });
+
+test("previews + account", async ({ browser }) => {
+  const a = await newPlayer(browser, "Alice");
+  await a.getByRole("button", { name: /Create private room/ }).first().click();
+  await a.waitForTimeout(600); await snap(a, "70-picker", false);
+  await a.getByRole("dialog").getByRole("button", { name: "Hangman" }).click(); await a.waitForTimeout(300);
+  await a.getByRole("dialog").evaluate((d) => d.scrollTo(0, 9999)); await snap(a, "71-picker-selected", false);
+  await a.goto("/"); await a.locator("#games").scrollIntoViewIfNeeded(); await a.waitForTimeout(500);
+  await a.locator("#games").screenshot({ path: `${DIR}/72-landing-games.png` });
+  await a.goto("/account"); await a.waitForTimeout(400); await snap(a, "73-account");
+  await a.getByRole("button", { name: /Delete my account/ }).click(); await a.waitForTimeout(400);
+  await a.getByLabel(/Type DELETE/).fill("DELETE"); await snap(a, "74-account-confirm", false);
+  const m = await newPlayer(browser, "Bob", "/dashboard", MOBILE);
+  await m.getByRole("button", { name: /Create private room/ }).first().click(); await m.waitForTimeout(600); await snap(m, "75-picker-mobile", false);
+});

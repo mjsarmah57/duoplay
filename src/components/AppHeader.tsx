@@ -32,7 +32,9 @@ export function AppHeader({ profile }: { profile?: { nickname: string; avatar: s
         <SoundToggle /><ThemeToggle />
         {profile && (
           <>
-            <span className="ml-2 hidden items-center gap-2 text-sm font-medium sm:flex"><Avatar avatar={profile.avatar} size={30} />{profile.nickname}</span>
+            <Link href="/account" aria-label="Your account" aria-current={path === "/account" ? "page" : undefined}
+              className="focus-ring ml-2 flex items-center gap-2 rounded-xl px-1.5 py-1 text-sm font-medium hover:bg-[var(--surface-2)]">
+              <Avatar avatar={profile.avatar} size={30} /><span className="hidden sm:inline">{profile.nickname}</span></Link>
             <button onClick={signOut} aria-label="Sign out" className="focus-ring muted grid h-10 w-10 place-items-center rounded-xl hover:text-[var(--text)]"><LogOut size={18} /></button>
           </>
         )}

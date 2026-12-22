@@ -7,6 +7,7 @@ import { useToast } from "./Providers";
 import { GAMES, GAME_BY_ID, COUPLE_PACKS } from "@/lib/game/catalog";
 import type { GameType as GT } from "@/lib/game/schemas";
 import clsx from "./clsx";
+import { GamePreview } from "./GamePreview";
 
 export type GameType = GT;
 export interface RoomConfig { gameType: GameType; bestOf: 1 | 3 | 5; settings: Record<string, number | string | boolean> }
@@ -36,16 +37,27 @@ export function RoomConfigForm({ value, onChange, disabled, compact }: { value: 
               {GAMES.filter((g) => g.group === group).map((g) => (
                 <button key={g.id} type="button" disabled={disabled} aria-pressed={value.gameType === g.id}
                   onClick={() => onChange({ gameType: g.id, bestOf: g.bestOf ? value.bestOf : 1, settings: {} })}
-                  className={clsx("focus-ring flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold disabled:opacity-60",
+                  className={clsx("focus-ring flex flex-col gap-1.5 rounded-xl p-2 text-left text-sm font-semibold disabled:opacity-60",
                     value.gameType === g.id ? "btn-toy" : "btn-tray")}>
-                  <g.icon size={18} className={clsx("shrink-0", value.gameType === g.id ? "text-white" : "text-[var(--link)]")} />{g.name}
+                  <span className={clsx("block overflow-hidden rounded-lg", value.gameType === g.id ? "bg-black/20" : "well")}>
+                    <GamePreview game={g.id} className="block aspect-[16/10] w-full" />
+                  </span>
+                  <span className="flex items-center gap-1.5 px-1 pb-0.5">
+                    <g.icon size={15} className={clsx("shrink-0", value.gameType === g.id ? "text-white" : "text-[var(--link)]")} />{g.name}
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         ))}
       </div>
-      <p className="muted text-sm">{info.blurb}</p>
+      <div className="well flex items-center gap-4 rounded-2xl p-3" data-testid="game-preview">
+        <GamePreview game={value.gameType} className="w-28 shrink-0 sm:w-36" />
+        <div className="min-w-0">
+          <p className="display text-lg font-semibold">{info.name}</p>
+          <p className="muted text-sm">{info.blurb}</p>
+        </div>
+      </div>
 
       {info.bestOf && (
         <div className="flex flex-wrap items-center justify-between gap-3">

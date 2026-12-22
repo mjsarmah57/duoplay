@@ -18,6 +18,7 @@ export async function listFriends(db: Db, userId: string) {
     `select distinct on (o.user_id) o.user_id, o.nickname, o.avatar, gr.created_at
        from public.game_results gr
        join public.player_profiles o on o.user_id = case when gr.player1_id = $1 then gr.player2_id else gr.player1_id end
+       join public.users u on u.id = o.user_id and u.deleted_at is null
       where $1 in (gr.player1_id, gr.player2_id)
       order by o.user_id, gr.created_at desc`, [userId]);
   const known = new Set(rows.map((r) => r.other_id));
@@ -42,13 +43,13 @@ export async function leaderboard(db: Db, userId: string, scope: "global" | "fri
   const table = game === "all" ? "public.player_statistics" : "public.player_game_stats";
   const gameFilter = game === "all" ? "" : "and s.game_type = $2";
   const rows = await db.query<Record<string, any>>(
-    `select s.user_id, p.nickname, p.avatar, s.games_played, s.wins, s.losses, s.total_points,
+    `select s.user_id, (s.user_id = $1::uuid) as is_me, p.nickname, p.avatar, s.games_played, s.wins, s.losses, s.total_points,
             case when s.games_played > 0 then round(100.0 * s.wins / s.games_played) else 0 end as win_rate
        from ${table} s join public.player_profiles p on p.user_id = s.user_id
       where s.games_played > 0 ${friendFilter} ${gameFilter}
       order by s.wins desc, s.total_points desc, s.games_played asc limit 50`,
     game === "all" ? [userId] : [userId, game]);
-  return rows.map((r, i) => ({ rank: i + 1, id: r.user_id, nickname: r.nickname, avatar: r.avatar, me: r.user_id === userId,
+  return rows.map((r, i) => ({ rank: i + 1, id: r.user_id, nickname: r.nickname, avatar: r.avatar, me: Boolean(r.is_me),
     games: r.games_played, wins: r.wins, losses: r.losses, points: r.total_points, winRate: Number(r.win_rate) }));
 }
 
